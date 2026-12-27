@@ -67,15 +67,8 @@ public sealed class CognitiveComplexityAnalyzer : DiagnosticAnalyzer
 	{
 		for (ISymbol? symbol = member; symbol is not null and not INamespaceSymbol; symbol = GetParent(symbol))
 		{
-			AttributeData? attribute = symbol.GetAttributes().FirstOrDefault(data => data.AttributeClass is
-			{
-				Name: "AllowComplexityAttribute",
-				ContainingNamespace:
-				{
-					Name: "Guardrails",
-					ContainingNamespace: { Name: "Testably", ContainingNamespace.IsGlobalNamespace: true, },
-				},
-			});
+			AttributeData? attribute = symbol.GetAttributes()
+				.FirstOrDefault(data => data.IsGuardrailsAttribute("AllowComplexityAttribute"));
 			if (attribute is not null)
 			{
 				return attribute;

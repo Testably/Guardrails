@@ -18,6 +18,7 @@ All rules are warnings by default. Change the severity and the limits in the `.e
 | [GRD1001](#grd1001) | Members with a high cognitive complexity | `max_cognitive_complexity` | 15 |
 | [GRD1003](#grd1003) | Control flow that is nested too deeply | `max_nesting_depth` | 4 |
 | [GRD2001](#grd2001) | Methods and constructors with too many parameters | `max_parameters` | 7 |
+| [GRD3001](#grd3001) | Dependencies on a forbidden namespace | `guardrails.forbidden_namespaces` | |
 
 ### GRD1001
 
@@ -48,6 +49,26 @@ A method or constructor has too many parameters. Group related parameters into a
 [*.cs]
 dotnet_diagnostic.GRD2001.max_parameters = 7
 ```
+
+### GRD3001
+
+The code uses a namespace that an architecture rule forbids. The rule reports `using` directives and every type that is named in the code. It does not report a type that is only inferred, like in `var order = repository.Load();`.
+
+Declare rules between namespaces with an attribute. Without `From`, the rule applies to the whole project:
+
+```csharp
+[assembly: ForbiddenDependency(From = "MyApp.Domain.*", To = "MyApp.Infrastructure.*", Reason = "The domain must not know the database")]
+```
+
+Or forbid namespaces for a folder in the `.editorconfig`:
+
+```ini
+[src/MyApp.Domain/**.cs]
+dotnet_diagnostic.GRD3001.severity = error
+guardrails.forbidden_namespaces = MyApp.Infrastructure.*, Microsoft.EntityFrameworkCore.*
+```
+
+A namespace that ends with `.*` includes itself and all namespaces below it, any other matches exactly. Code inside a forbidden namespace can always use it.
 
 ## Attributes
 
