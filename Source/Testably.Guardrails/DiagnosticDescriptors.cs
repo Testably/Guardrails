@@ -5,6 +5,7 @@ namespace Testably.Guardrails;
 internal static class DiagnosticDescriptors
 {
 	private const string ComplexityCategory = "Complexity";
+	private const string DesignCategory = "Design";
 	private const string HelpLink = "https://github.com/Testably/Guardrails#";
 
 	public static readonly DiagnosticDescriptor CognitiveComplexity = new(
@@ -26,4 +27,14 @@ internal static class DiagnosticDescriptors
 		true,
 		"Deeply nested code is hard to follow. Return early with guard clauses or extract methods.",
 		HelpLink + "grd1003");
+
+	public static readonly DiagnosticDescriptor TooManyParameters = new(
+		"GRD2001",
+		"Too many parameters",
+		"'{0}' has {1} parameters, which exceeds the maximum of {2}",
+		DesignCategory,
+		DiagnosticSeverity.Warning,
+		true,
+		"A long parameter list is hard to call correctly. Group related parameters into a type.",
+		HelpLink + "grd2001");
 }

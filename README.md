@@ -17,6 +17,7 @@ All rules are warnings by default. Change the severity and the limits in the `.e
 |------|---------|--------|---------|
 | [GRD1001](#grd1001) | Members with a high cognitive complexity | `max_cognitive_complexity` | 15 |
 | [GRD1003](#grd1003) | Control flow that is nested too deeply | `max_nesting_depth` | 4 |
+| [GRD2001](#grd2001) | Methods and constructors with too many parameters | `max_parameters` | 7 |
 
 ### GRD1001
 
@@ -37,6 +38,15 @@ An `if`, `switch`, `try` or loop is nested too deeply. Return early with guard c
 ```ini
 [*.cs]
 dotnet_diagnostic.GRD1003.max_nesting_depth = 4
+```
+
+### GRD2001
+
+A method or constructor has too many parameters. Group related parameters into a type. Overrides, interface implementations and `extern` methods are not reported, because their signature is given.
+
+```ini
+[*.cs]
+dotnet_diagnostic.GRD2001.max_parameters = 7
 ```
 
 ## Attributes
