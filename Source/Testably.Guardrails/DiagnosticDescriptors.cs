@@ -4,6 +4,7 @@ namespace Testably.Guardrails;
 
 internal static class DiagnosticDescriptors
 {
+	private const string ArchitectureCategory = "Architecture";
 	private const string ComplexityCategory = "Complexity";
 	private const string DesignCategory = "Design";
 	private const string HelpLink = "https://github.com/Testably/Guardrails#";
@@ -37,4 +38,14 @@ internal static class DiagnosticDescriptors
 		true,
 		"A long parameter list is hard to call correctly. Group related parameters into a type.",
 		HelpLink + "grd2001");
+
+	public static readonly DiagnosticDescriptor ForbiddenDependency = new(
+		"GRD3001",
+		"Forbidden dependency",
+		"'{0}' must not depend on '{1}'{2}",
+		ArchitectureCategory,
+		DiagnosticSeverity.Warning,
+		true,
+		"The architecture rules of the project do not allow this dependency between namespaces.",
+		HelpLink + "grd3001");
 }
