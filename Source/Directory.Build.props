@@ -1,0 +1,60 @@
+<Project>
+
+	<Import Project="$(MSBuildThisFileDirectory)/../Directory.Build.props"
+			Condition="Exists('$(MSBuildThisFileDirectory)/../Directory.Build.props')"/>
+
+	<PropertyGroup>
+		<Authors>Testably</Authors>
+		<Description>Roslyn analyzers that enforce architecture and code-quality rules at compile time.</Description>
+		<Copyright>Copyright (c) 2026 - $([System.DateTime]::Now.ToString('yyyy')) Valentin Breuß</Copyright>
+		<RepositoryUrl>https://github.com/Testably/Guardrails.git</RepositoryUrl>
+		<RepositoryType>git</RepositoryType>
+		<PackageProjectUrl>https://github.com/Testably/Guardrails</PackageProjectUrl>
+		<PackageLicenseExpression>MIT</PackageLicenseExpression>
+		<PackageReadmeFile>Docs/README.md</PackageReadmeFile>
+	</PropertyGroup>
+
+	<PropertyGroup>
+		<TargetFrameworks>netstandard2.0</TargetFrameworks>
+	</PropertyGroup>
+
+	<PropertyGroup>
+		<LangVersion>latest</LangVersion>
+		<Nullable>enable</Nullable>
+		<NoWarn>$(NoWarn);1701;1702</NoWarn>
+		<WarningsNotAsErrors>CS1591;NU5104</WarningsNotAsErrors>
+		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+	</PropertyGroup>
+
+	<PropertyGroup>
+		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<PublishRepositoryUrl>true</PublishRepositoryUrl>
+		<EmbedUntrackedSources>true</EmbedUntrackedSources>
+		<DebugType>embedded</DebugType>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Meziantou.Analyzer" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive"/>
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Include="$(MSBuildThisFileDirectory)../Artifacts/README.md"
+			  Condition="Exists('$(MSBuildThisFileDirectory)../Artifacts/README.md')"
+			  Pack="true"
+			  PackagePath="/Docs/"
+			  Link="Docs\README.md"/>
+		<None Include="$(MSBuildThisFileDirectory)../README.md"
+			  Condition="!Exists('$(MSBuildThisFileDirectory)../Artifacts/README.md')"
+			  Pack="true"
+			  PackagePath="/Docs/"
+			  Link="Docs\README.md"/>
+	</ItemGroup>
+
+	<PropertyGroup>
+		<!-- The version is only set to support local builds.
+		In the build pipeline it is overwritten with the actual version in the `fallout Compile` step -->
+		<Version>255.255.255.255</Version>
+	</PropertyGroup>
+
+</Project>

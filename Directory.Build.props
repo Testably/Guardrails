@@ -1,0 +1,15 @@
+<Project>
+
+	<PropertyGroup>
+		<AssemblyOriginatorKeyFile>$(MSBuildThisFileDirectory)/strongname.snk</AssemblyOriginatorKeyFile>
+		<SignAssembly>True</SignAssembly>
+		<PublicKey>00240000048000009400000006020000002400005253413100040000010001008590aa7607cd83ac62c46de2a34ffb89f957fb23026a1b73928ae4203b6b5cc418a6a3ea59a4bd9bbb65b231ae6b7d85168b2ffec1da42d46fe20a8ee2aed48fe770db0903c3e5a493c9e198a3aa41c9f48e6999ada16fe20f2b8b5a80273f200b97459d4fdb24b11563b1967e79abb8dcd607067abf148a15a68e2d5e6aa3c4</PublicKey>
+	</PropertyGroup>
+
+	<PropertyGroup>
+		<!-- The oldest Roslyn the analyzers must load in: an older compiler skips them with a warning. Roslyn 4.8 ships
+		with the .NET 8 SDK and Visual Studio 2022 17.8. -->
+		<MinimumRoslynVersion>4.8.0</MinimumRoslynVersion>
+	</PropertyGroup>
+
+</Project>
