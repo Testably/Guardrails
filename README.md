@@ -7,7 +7,27 @@
 
 Roslyn analyzers that enforce architecture and code-quality rules at compile time.
 
-> This project is under construction and contains no rules yet.
+> This project is a prototype. Rules and options can still change.
+
+## Rules
+
+All rules are warnings by default. Change the severity and the limits in the `.editorconfig`.
+
+| Rule | Reports | Option | Default |
+|------|---------|--------|---------|
+| [GRD1001](#grd1001) | Members with a high cognitive complexity | `max_cognitive_complexity` | 15 |
+
+### GRD1001
+
+The cognitive complexity of a member is too high. Every branch, loop, `catch`, conditional expression, `switch`, recursion and sequence of the same logical operator adds one. Branches, loops, `catch`, conditional expressions and `switch` add one more for each level they are nested in, where lambdas and local functions count as a level.
+
+```ini
+[*.cs]
+dotnet_diagnostic.GRD1001.severity = warning
+dotnet_diagnostic.GRD1001.max_cognitive_complexity = 15
+```
+
+Use `[AllowComplexity]` for an exception. On a type it applies to each member, and the attribute on a member takes precedence.
 
 ## Attributes
 

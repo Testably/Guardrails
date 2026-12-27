@@ -1,0 +1,43 @@
+using System.Collections.Generic;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Testing;
+using Microsoft.CodeAnalysis.Diagnostics;
+using Microsoft.CodeAnalysis.Testing;
+using Testably.Guardrails.Generators;
+
+namespace Testably.Guardrails.Tests.Verifiers;
+
+/// <summary>
+///     Runs the <typeparamref name="TAnalyzer" /> together with the generator, like in a consuming project.
+/// </summary>
+public static class AnalyzerVerifier<TAnalyzer>
+	where TAnalyzer : DiagnosticAnalyzer, new()
+{
+	public static async Task VerifyAsync(string source, string? editorConfig = null,
+		OutputKind outputKind = OutputKind.DynamicallyLinkedLibrary, params DiagnosticResult[] expected)
+	{
+		Test test = new()
+		{
+			TestCode = source,
+			ReferenceAssemblies = ReferenceAssemblies.Net.Net90,
+			TestBehaviors = TestBehaviors.SkipGeneratedSourcesCheck,
+			TestState = { OutputKind = outputKind, },
+		};
+		if (editorConfig is not null)
+		{
+			test.TestState.AnalyzerConfigFiles.Add(("/.editorconfig", "root = true\n[*.cs]\n" + editorConfig));
+		}
+
+		test.ExpectedDiagnostics.AddRange(expected);
+		await test.RunAsync();
+	}
+
+	private sealed class Test : CSharpAnalyzerTest<TAnalyzer, DefaultVerifier>
+	{
+		protected override IEnumerable<Type> GetSourceGenerators() => [typeof(AttributesGenerator),];
+
+		protected override ParseOptions CreateParseOptions()
+			=> ((CSharpParseOptions)base.CreateParseOptions()).WithLanguageVersion(LanguageVersion.Latest);
+	}
+}
