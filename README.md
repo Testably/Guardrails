@@ -16,6 +16,7 @@ All rules are warnings by default. Change the severity and the limits in the `.e
 | Rule | Reports | Option | Default |
 |------|---------|--------|---------|
 | [GRD1001](#grd1001) | Members with a high cognitive complexity | `max_cognitive_complexity` | 15 |
+| [GRD1003](#grd1003) | Control flow that is nested too deeply | `max_nesting_depth` | 4 |
 
 ### GRD1001
 
@@ -28,6 +29,15 @@ dotnet_diagnostic.GRD1001.max_cognitive_complexity = 15
 ```
 
 Use `[AllowComplexity]` for an exception. On a type it applies to each member, and the attribute on a member takes precedence.
+
+### GRD1003
+
+An `if`, `switch`, `try` or loop is nested too deeply. Return early with guard clauses or extract a method. An `else if` does not add a level.
+
+```ini
+[*.cs]
+dotnet_diagnostic.GRD1003.max_nesting_depth = 4
+```
 
 ## Attributes
 

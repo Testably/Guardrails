@@ -16,4 +16,14 @@ internal static class DiagnosticDescriptors
 		true,
 		"Code with many nested branches is hard to understand. Extract methods or use guard clauses.",
 		HelpLink + "grd1001");
+
+	public static readonly DiagnosticDescriptor NestingDepth = new(
+		"GRD1003",
+		"Control flow is nested too deeply",
+		"This '{0}' in '{1}' exceeds the maximum nesting depth of {2}",
+		ComplexityCategory,
+		DiagnosticSeverity.Warning,
+		true,
+		"Deeply nested code is hard to follow. Return early with guard clauses or extract methods.",
+		HelpLink + "grd1003");
 }

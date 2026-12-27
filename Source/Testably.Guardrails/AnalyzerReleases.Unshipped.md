@@ -3,3 +3,4 @@
  Rule ID | Category   | Severity | Notes
 ---------|------------|----------|----------------------------------
  GRD1001 | Complexity | Warning  | Cognitive complexity is too high
+ GRD1003 | Complexity | Warning  | Control flow is nested too deeply
