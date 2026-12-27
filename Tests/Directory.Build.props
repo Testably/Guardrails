@@ -1,0 +1,40 @@
+<Project>
+
+	<Import Project="$(MSBuildThisFileDirectory)/../Directory.Build.props"
+			Condition="Exists('$(MSBuildThisFileDirectory)/../Directory.Build.props')"/>
+
+	<PropertyGroup>
+		<TargetFrameworks>net11.0</TargetFrameworks>
+	</PropertyGroup>
+
+	<PropertyGroup>
+		<LangVersion>latest</LangVersion>
+		<ImplicitUsings>disable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<IsPackable>false</IsPackable>
+		<IsTestProject>true</IsTestProject>
+		<NoWarn>1701;1702;CA1845</NoWarn>
+	</PropertyGroup>
+
+	<!--
+	    The tests run on TUnit as executables of the Microsoft.Testing.Platform. TUnit discovers them through
+	    reflection instead of its source generator, which keeps the compilation of the test projects fast.
+	-->
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<EnableTUnitSourceGeneration>false</EnableTUnitSourceGeneration>
+		<TUnitImplicitUsings>false</TUnitImplicitUsings>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="TUnit.Engine"/>
+		<PackageReference Include="Microsoft.Testing.Extensions.TrxReport"/>
+		<PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage"/>
+		<PackageReference Include="aweXpect"/>
+	</ItemGroup>
+
+	<ItemGroup>
+		<Using Include="TUnit.Core"/>
+	</ItemGroup>
+
+</Project>
