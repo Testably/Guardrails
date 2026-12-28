@@ -9,7 +9,7 @@ All code should be covered by unit tests and comply with the coding guideline in
 
 ### Technical expectations
 
-As a framework for supporting unit testing, this project has a high standard for testing itself.  
+As this project checks the code quality of other projects, it has a high standard for its own code.  
 In order to support this, static code analysis is performed
 using [SonarCloud](https://sonarcloud.io/summary/overall?id=Testably_Guardrails&branch=main) with quality gate requiring
 to
