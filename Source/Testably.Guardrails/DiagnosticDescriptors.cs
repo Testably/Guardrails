@@ -92,4 +92,24 @@ internal static class DiagnosticDescriptors
 		isEnabledByDefault: true,
 		"The same code creates different text on another machine. Format the value with an explicit culture.",
 		HelpLink + "grd5001");
+
+	public static readonly DiagnosticDescriptor AsyncVoid = new(
+		"GRD5002",
+		"Async void",
+		"{0} is 'async void', so its caller can neither await it nor catch its exceptions",
+		ReliabilityCategory,
+		DiagnosticSeverity.Warning,
+		isEnabledByDefault: true,
+		"An exception in async void code ends the process. Return a task instead.",
+		HelpLink + "grd5002");
+
+	public static readonly DiagnosticDescriptor BlockingOnAsyncCode = new(
+		"GRD5003",
+		"Blocking on async code",
+		"'{0}' blocks the thread until the task is completed",
+		ReliabilityCategory,
+		DiagnosticSeverity.Warning,
+		isEnabledByDefault: true,
+		"Blocking on async code can cause a deadlock and occupies a thread. Use await instead.",
+		HelpLink + "grd5003");
 }

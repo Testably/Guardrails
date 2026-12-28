@@ -58,12 +58,9 @@ public sealed class TooManyParametersAnalyzer : DiagnosticAnalyzer
 	///     The base method, the interface or the native library decides about the parameters of the method.
 	/// </summary>
 	private static bool IsSignaturePredetermined(IMethodSymbol method)
-		=> method.IsOverride || method.IsExtern ||
+		=> method.IsExtern ||
 		   method.GetAttributes().Any(attribute => attribute.AttributeClass?.Name is "LibraryImportAttribute") ||
-		   method.ContainingType.AllInterfaces
-			   .SelectMany(@interface => @interface.GetMembers(method.Name))
-			   .Any(member => SymbolEqualityComparer.Default.Equals(
-				   method.ContainingType.FindImplementationForInterfaceMember(member), method));
+		   method.IsOverrideOrImplementation();
 
 	/// <summary>
 	///     A positional record is the type that groups the parameters.
