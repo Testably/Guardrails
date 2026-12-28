@@ -29,7 +29,16 @@ public sealed class AttributesGeneratorTests
 
 			[AllowComplexity(Max = 40)]
 			public void MyMethod() { }
+
+			[AllowComplexity]
+			public int MyField;
+
+			[AllowComplexity]
+			public event System.Action MyEvent { add { } remove { } }
 		}
+
+		[AllowComplexity]
+		public interface IMyInterface { }
 
 		[AllowComplexity(Max = 50)]
 		public struct MyStruct { }

@@ -49,8 +49,10 @@ public sealed class AttributesGenerator : IIncrementalGenerator
 			[global::System.Diagnostics.Conditional("GUARDRAILS_ANNOTATIONS")]
 			[global::System.AttributeUsage(
 				global::System.AttributeTargets.Method | global::System.AttributeTargets.Constructor |
-				global::System.AttributeTargets.Property | global::System.AttributeTargets.Class |
-				global::System.AttributeTargets.Struct, Inherited = false)]
+				global::System.AttributeTargets.Property | global::System.AttributeTargets.Event |
+				global::System.AttributeTargets.Field | global::System.AttributeTargets.Class |
+				global::System.AttributeTargets.Struct | global::System.AttributeTargets.Interface,
+				Inherited = false)]
 			internal sealed class AllowComplexityAttribute : global::System.Attribute
 			{
 				/// <summary>
