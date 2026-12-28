@@ -68,6 +68,11 @@ partial class Build
 
 			TestResultsDirectory.CreateOrCleanDirectory();
 			Log.Information("Cleaned {path}...", TestResultsDirectory);
+
+			// The Pack target collects every package below bin, also those of earlier builds.
+			(Solution.Testably_Guardrails.Directory / "bin")
+				.GlobFiles("**/*.nupkg", "**/*.snupkg")
+				.DeleteFiles();
 		});
 
 	Target Restore => _ => _

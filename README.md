@@ -9,6 +9,20 @@ Roslyn analyzers that enforce architecture and code-quality rules at compile tim
 
 > This project is a prototype. Rules and options can still change.
 
+## Installation
+
+```shell
+dotnet add package Testably.Guardrails
+```
+
+Add `--prerelease` as long as there is no stable version. The package needs the .NET 8 SDK or Visual Studio 2022 17.8 or later.
+
+The command marks the package as a development dependency. When you add the reference by hand, set `PrivateAssets="all"`, so that the rules do not apply to the projects that use yours:
+
+```xml
+<PackageReference Include="Testably.Guardrails" Version="..." PrivateAssets="all" />
+```
+
 ## Rules
 
 All rules are warnings by default. Change the severity and the limits in the `.editorconfig`.
