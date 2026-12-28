@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using Microsoft.CodeAnalysis;
@@ -47,9 +46,8 @@ public sealed class CognitiveComplexityAnalyzer : DiagnosticAnalyzer
 
 		if (GetAllowComplexityAttribute(context.OwningSymbol) is { } attribute)
 		{
-			KeyValuePair<string, TypedConstant> allowed = attribute.NamedArguments
-				.FirstOrDefault(argument => argument.Key is "Max");
-			if (allowed.Value.Value is not int allowedMaximum || walker.Complexity <= allowedMaximum)
+			if (!attribute.TryGetNamedArgument("Max", out object? max) || max is not int allowedMaximum ||
+			    walker.Complexity <= allowedMaximum)
 			{
 				return;
 			}
@@ -81,9 +79,7 @@ public sealed class CognitiveComplexityAnalyzer : DiagnosticAnalyzer
 		return null;
 
 		static ISymbol? GetParent(ISymbol symbol)
-			=> symbol is IMethodSymbol { AssociatedSymbol: { } propertyOrEvent, }
-				? propertyOrEvent
-				: symbol.ContainingSymbol;
+			=> (symbol as IMethodSymbol)?.AssociatedSymbol ?? symbol.ContainingSymbol;
 	}
 
 	private static Location GetLocation(SyntaxNode codeBlock, ISymbol member)

@@ -11,6 +11,9 @@ internal sealed class DependencyRule(NamespacePattern from, NamespacePattern to,
 	///     Code inside the forbidden namespace may always use it, so that a rule for a whole project can forbid one
 	///     of its own namespaces.
 	/// </remarks>
-	public bool Forbids(string source, string target)
-		=> to.Matches(target) && from.Matches(source) && !to.Matches(source);
+	public bool Restricts(string source)
+		=> from.Matches(source) && !to.Matches(source);
+
+	public bool Forbids(string target)
+		=> to.Matches(target);
 }

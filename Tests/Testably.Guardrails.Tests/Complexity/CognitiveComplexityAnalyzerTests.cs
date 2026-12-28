@@ -1,5 +1,4 @@
 using System.Linq;
-using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Testing;
 using Testably.Guardrails.Complexity;
 using Testably.Guardrails.Tests.Verifiers;
@@ -90,7 +89,7 @@ public sealed class CognitiveComplexityAnalyzerTests
 				}
 			}
 			""", ReportEverything,
-			expected: Result(0, "MyClass.NotAllowed(bool)", 3, 2));
+			Result(0, "MyClass.NotAllowed(bool)", 3, 2));
 
 	[Test]
 	public async Task WhenAllowedUpToAMaximum_ShouldOnlyReportHigherComplexity()
@@ -107,7 +106,7 @@ public sealed class CognitiveComplexityAnalyzerTests
 				public bool Property { get { if (true) { if (true) { } } return true; } }
 			}
 			""", ReportEverything,
-			expected: Result(0, "MyStruct.TooComplex(bool)", 3, 1));
+			Result(0, "MyStruct.TooComplex(bool)", 3, 1));
 
 	[Test]
 	public async Task WhenComplexityEqualsTheDefault_ShouldNotBeReported()
@@ -139,7 +138,7 @@ public sealed class CognitiveComplexityAnalyzerTests
 			  	public void {|#0:Analyzed|}(bool a) { if (a) { } }
 			  }
 			  """, ReportEverything,
-			expected: Result(0, "MyClass.Analyzed(bool)", 1, 0));
+			Result(0, "MyClass.Analyzed(bool)", 1, 0));
 
 	[Test]
 	[Arguments("-1")]
@@ -174,7 +173,7 @@ public sealed class CognitiveComplexityAnalyzerTests
 			{
 				public void {|#1:MyMethod|}(bool b) { if (b) { } }
 			}
-			""", ReportEverything, OutputKind.DynamicallyLinkedLibrary,
+			""", ReportEverything,
 			Result(0, "MyClass.MyClass(bool)", 1, 0),
 			Result(1, "MyClass.MyMethod(bool)", 1, 0));
 
@@ -191,7 +190,7 @@ public sealed class CognitiveComplexityAnalyzerTests
 				public int {|#3:Accessor|} { get { return a ? 1 : 2; } set { } }
 				public static MyClass operator {|#4:+|}(MyClass x, MyClass y) => a ? x : y;
 			}
-			""", ReportEverything, OutputKind.DynamicallyLinkedLibrary,
+			""", ReportEverything,
 			Result(0, "MyClass._field", 2, 0),
 			Result(1, "MyClass.MyClass()", 1, 0),
 			Result(2, "MyClass.Expression.get", 1, 0),
@@ -202,7 +201,7 @@ public sealed class CognitiveComplexityAnalyzerTests
 	[Arguments("")]
 	[Arguments("[assembly: System.Reflection.AssemblyTitle(\"test\")]")]
 	public async Task WhenInTopLevelStatements_ShouldNotIncludeTheTypes(string attribute)
-		=> await AnalyzerVerifier<CognitiveComplexityAnalyzer>.VerifyAsync(
+		=> await AnalyzerVerifier<CognitiveComplexityAnalyzer>.VerifyTopLevelStatementsAsync(
 			attribute + """
 
 			{|#0:if (args.Length > 0) { }|}
@@ -211,7 +210,7 @@ public sealed class CognitiveComplexityAnalyzerTests
 			{
 				public void {|#1:MyMethod|}(bool a) { if (a) { if (a) { } } }
 			}
-			""", ReportEverything, OutputKind.ConsoleApplication,
+			""", ReportEverything,
 			Result(0, "<top-level-statements-entry-point>", 1, 0),
 			Result(1, "MyClass.MyMethod(bool)", 3, 0));
 
@@ -233,7 +232,7 @@ public sealed class CognitiveComplexityAnalyzerTests
 				public class UnionAttribute : Attribute { }
 				public interface IUnion { object Value { get; } }
 			}
-			""", ReportEverything, OutputKind.DynamicallyLinkedLibrary,
+			""", ReportEverything,
 			Result(0, "MyUnion.MyMethod(bool)", 1, 0),
 			Result(1, "MyEnum.Value", 1, 0));
 
@@ -245,7 +244,7 @@ public sealed class CognitiveComplexityAnalyzerTests
 				("B.cs",
 					"public partial class MyClass { public partial void {|#0:MyMethod|}(bool a) { if (a) { } } }"),
 			], ReportEverything,
-			expected: Result(0, "MyClass.MyMethod(bool)", 1, 0));
+			Result(0, "MyClass.MyMethod(bool)", 1, 0));
 
 	[Test]
 	public async Task WhenPropertyHasAttributeOrInitializer_ShouldCountEachPartOnce()
@@ -271,7 +270,7 @@ public sealed class CognitiveComplexityAnalyzerTests
 				[System.Obsolete("")]
 				public event System.Action {|#3:MyEvent|} { add { if (a) { } } remove { } }
 			}
-			""", ReportEverything, OutputKind.DynamicallyLinkedLibrary,
+			""", ReportEverything,
 			Result(0, "MyClass.Expression.get", 1, 0),
 			Result(1, "MyClass.this[int].get", 1, 0),
 			Result(2, "MyClass.Initializer", 1, 0),
@@ -301,7 +300,7 @@ public sealed class CognitiveComplexityAnalyzerTests
 			{
 				public static void {|#3:Extension|}(this string value) { value.Extension(); }
 			}
-			""", ReportEverything, OutputKind.DynamicallyLinkedLibrary,
+			""", ReportEverything,
 			Result(0, "MyClass.Direct()", 1, 0),
 			Result(1, "MyClass.OtherInstance()", 1, 0),
 			Result(2, "MyClass.Generic<T>()", 1, 0),
@@ -319,7 +318,7 @@ public sealed class CognitiveComplexityAnalyzerTests
 			  	}
 			  }
 			  """, ReportEverything,
-			expected: Result(0, "MyClass.MyMethod(bool, bool, bool, bool, int)", complexity, 0));
+			Result(0, "MyClass.MyMethod(bool, bool, bool, bool, int)", complexity, 0));
 
 	private static DiagnosticResult Result(int location, string member, int complexity, int maximum)
 		=> new DiagnosticResult(DiagnosticDescriptors.CognitiveComplexity)

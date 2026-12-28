@@ -1,4 +1,3 @@
-using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Testing;
 using Testably.Guardrails.Architecture;
 using Testably.Guardrails.Tests.Verifiers;
@@ -21,10 +20,6 @@ public sealed class ForbiddenDependencyAnalyzerTests
 
 		namespace MyApp.Infrastructure.Sql { public class Table<T> { } public struct Page { } }
 		namespace MyApp.InfrastructureTools { public class Tool { } }
-		namespace MyApp.Shared
-		{
-			public class Provider { public static MyApp.Infrastructure.Database Create() => null; }
-		}
 		""";
 
 	[Test]
@@ -42,9 +37,7 @@ public sealed class ForbiddenDependencyAnalyzerTests
 			}
 			""", null,
 			Result(0, "<global namespace>", "MyApp.Infrastructure.Database"),
-			Result(1, "MyApp.Domain", "MyApp.Infrastructure.Database"),
-			// The provider in MyApp.Shared
-			Result(2, "MyApp.Shared", "MyApp.Infrastructure.Database"));
+			Result(1, "MyApp.Domain", "MyApp.Infrastructure.Database"));
 
 	[Test]
 	[Arguments("""From = "MyApp.*" """, "'To' is missing")]
@@ -110,7 +103,6 @@ public sealed class ForbiddenDependencyAnalyzerTests
 		=> await AnalyzerVerifier<ForbiddenDependencyAnalyzer>.VerifyAsync(
 			[("A.cs", "class A { }"), ("B.cs", "class B { }"),],
 			"guardrails.forbidden_namespaces = MyApp.Infra*, *, MyApp.Infrastructure.*",
-			OutputKind.DynamicallyLinkedLibrary,
 			new DiagnosticResult(DiagnosticDescriptors.InvalidConfiguration).WithArguments(
 				"'MyApp.Infra*' in 'guardrails.forbidden_namespaces' is no namespace, which can only end with '.*' as wildcard"),
 			new DiagnosticResult(DiagnosticDescriptors.InvalidConfiguration).WithArguments(
@@ -124,8 +116,7 @@ public sealed class ForbiddenDependencyAnalyzerTests
 			[assembly: ForbiddenDependency(From = "MyApp.*", To = "MyApp.Infrastructure.*")]
 
 			namespace MyApp.Infrastructure { class Order { Database _field; Sql.Table<int> _table; } }
-			""", null,
-			Result(2, "MyApp.Shared", "MyApp.Infrastructure.Database"));
+			""");
 
 	[Test]
 	[Arguments("{|CS1525:,|}")]
@@ -165,7 +156,6 @@ public sealed class ForbiddenDependencyAnalyzerTests
 			Result(5, "MyApp.Domain", "MyApp.Infrastructure.Sql.Page"),
 			Result(0, "MyApp.Domain", "MyApp.Infrastructure.Database"),
 			Result(1, "MyApp.Domain", "MyApp.Infrastructure.Database"),
-			Result(2, "MyApp.Shared", "MyApp.Infrastructure.Database"),
 			Result(3, "MyApp.Domain", "MyApp.Infrastructure.Database"),
 			Result(4, "MyApp.Domain", "MyApp.Infrastructure.Database"));
 
@@ -208,7 +198,7 @@ public sealed class ForbiddenDependencyAnalyzerTests
 						}
 					}
 					"""),
-			], null, OutputKind.DynamicallyLinkedLibrary,
+			], null,
 			Result(0, "MyApp.Domain", "MyApp.Infrastructure.Database"),
 			Result(1, "MyApp.Domain", "MyApp.Infrastructure.Database"),
 			Result(2, "MyApp.Domain", "MyApp.Infrastructure.Extensions"),
@@ -250,7 +240,6 @@ public sealed class ForbiddenDependencyAnalyzerTests
 			""", ForbidInfrastructure,
 			Result(0, "MyApp.Domain", "MyApp.Infrastructure"),
 			Result(1, "MyApp.Domain", "MyApp.Infrastructure.Database"),
-			Result(2, "MyApp.Shared", "MyApp.Infrastructure.Database"),
 			Result(3, "MyApp.Domain", "MyApp.Infrastructure.Database"),
 			Result(4, "MyApp.Domain", "MyApp.Infrastructure.StoredAttribute"),
 			Result(5, "MyApp.Domain", "MyApp.Infrastructure.Database"),
@@ -283,8 +272,12 @@ public sealed class ForbiddenDependencyAnalyzerTests
 			{
 				class Order { void Load() { var database = MyApp.Shared.Provider.Create(); } }
 			}
+			namespace MyApp.Shared
+			{
+				public class Provider { public static MyApp.Infrastructure.{|#0:Database|} Create() => null; }
+			}
 			""", ForbidInfrastructure,
-			Result(2, "MyApp.Shared", "MyApp.Infrastructure.Database"));
+			Result(0, "MyApp.Shared", "MyApp.Infrastructure.Database"));
 
 	[Test]
 	public async Task WhenUsingIsForReferencedAssembly_ShouldNotRepeatItForEachMember()
@@ -306,8 +299,7 @@ public sealed class ForbiddenDependencyAnalyzerTests
 			namespace MyApp.Domain { class Order { void Load() { this.Save(); int count = Count; } } }
 			""", ForbidInfrastructure,
 			Result(0, "MyApp.Domain", "MyApp.Infrastructure"),
-			Result(1, "MyApp.Domain", "MyApp.Infrastructure.Database"),
-			Result(2, "MyApp.Shared", "MyApp.Infrastructure.Database"));
+			Result(1, "MyApp.Domain", "MyApp.Infrastructure.Database"));
 
 	[Test]
 	public async Task WhenUsingIsInsideTheNamespace_ShouldOnlyApplyToIt()
@@ -322,16 +314,8 @@ public sealed class ForbiddenDependencyAnalyzerTests
 			Result(0, "MyApp.Domain", "MyApp.Infrastructure"));
 
 	private static async Task Verify(string source, string? editorConfig = null, params DiagnosticResult[] expected)
-	{
-		// Rules for the whole project also cover the provider, which is marked as location 2 when it is expected.
-		bool expectsProvider = Array.Exists(expected,
-			result => result.MessageArguments?[0] is "MyApp.Shared");
-		string infrastructure = expectsProvider
-			? Infrastructure.Replace("MyApp.Infrastructure.Database Create", "MyApp.Infrastructure.{|#2:Database|} Create")
-			: Infrastructure;
-		await AnalyzerVerifier<ForbiddenDependencyAnalyzer>.VerifyAsync(source + infrastructure, editorConfig,
-			OutputKind.DynamicallyLinkedLibrary, expected);
-	}
+		=> await AnalyzerVerifier<ForbiddenDependencyAnalyzer>.VerifyAsync(source + Infrastructure, editorConfig,
+			expected);
 
 	private static DiagnosticResult Result(int location, string source, string target, string reason = "")
 		=> new DiagnosticResult(DiagnosticDescriptors.ForbiddenDependency)

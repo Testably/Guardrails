@@ -67,9 +67,7 @@ public sealed class ForbiddenDependencyAnalyzer : DiagnosticAnalyzer
 
 	private static DependencyRule? ParseRule(AttributeData attribute, out string? problem)
 	{
-		string? from = GetArgument(attribute, "From");
-		string? to = GetArgument(attribute, "To");
-		if (to is null)
+		if (!attribute.TryGetNamedArgument("To", out object? value) || value is not string to)
 		{
 			problem = "'To' is missing";
 			return null;
@@ -81,17 +79,17 @@ public sealed class ForbiddenDependencyAnalyzer : DiagnosticAnalyzer
 			return null;
 		}
 
-		// For example while typing. It must not turn into a rule for the whole project.
-		if (from is null && attribute.NamedArguments.Any(argument => argument.Key is "From"))
+		string? from = attribute.TryGetNamedArgument("From", out value) ? value as string : "*";
+		if (from is null)
 		{
+			// For example while typing. It must not turn into a rule for the whole project.
 			problem = "'From' has no value";
 			return null;
 		}
 
-		NamespacePattern? fromPattern = from is null ? NamespacePattern.Any : NamespacePattern.TryParse(from);
-		if (fromPattern is null)
+		if (NamespacePattern.TryParse(from) is not { } fromPattern)
 		{
-			problem = GetInvalidPatternProblem("From", from!);
+			problem = GetInvalidPatternProblem("From", from);
 			return null;
 		}
 
@@ -101,17 +99,13 @@ public sealed class ForbiddenDependencyAnalyzer : DiagnosticAnalyzer
 			return null;
 		}
 
+		attribute.TryGetNamedArgument("Reason", out value);
 		problem = null;
-		return new DependencyRule(fromPattern, toPattern, GetArgument(attribute, "Reason"));
+		return new DependencyRule(fromPattern, toPattern, value as string);
 	}
 
 	private static string GetInvalidPatternProblem(string name, string pattern)
 		=> $"'{pattern}' in '{name}' is no namespace, which can only end with '.*' as wildcard";
-
-	private static string? GetArgument(AttributeData attribute, string name)
-		=> attribute.NamedArguments
-			.FirstOrDefault(argument => string.Equals(argument.Key, name, StringComparison.Ordinal))
-			.Value.Value as string;
 
 	private static IEnumerable<string> GetForbiddenNamespaces(AnalyzerConfigOptions options)
 		=> options.TryGetValue(ForbiddenNamespacesKey, out string? value)

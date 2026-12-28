@@ -1,5 +1,4 @@
 using System.Linq;
-using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Testing;
 using Testably.Guardrails.Complexity;
 using Testably.Guardrails.Tests.Verifiers;
@@ -66,7 +65,7 @@ public sealed class MaxNestingDepthAnalyzerTests
 			  	public void Analyzed(bool a) { if (a) { {|#0:if|} (a) { } } }
 			  }
 			  """, AllowOneLevel,
-			expected: Result(0, "if", "MyClass.Analyzed(bool)", 1));
+			Result(0, "if", "MyClass.Analyzed(bool)", 1));
 
 	[Test]
 	public async Task WhenGenerated_ShouldNotBeReported()
@@ -83,7 +82,7 @@ public sealed class MaxNestingDepthAnalyzerTests
 			public class Base(System.Action action) { public System.Action Action => action; }
 			public class MyClass(bool a) : Base(() => { if (a) { {|#0:if|} (a) { } } });
 			""", AllowOneLevel,
-			expected: Result(0, "if", "MyClass.MyClass(bool)", 1));
+			Result(0, "if", "MyClass.MyClass(bool)", 1));
 
 	[Test]
 	public async Task WhenInPropertyWithAttribute_ShouldBeReportedOnce()
@@ -95,11 +94,11 @@ public sealed class MaxNestingDepthAnalyzerTests
 				public bool MyProperty { get { if (true) { {|#0:if|} (true) { } } return true; } }
 			}
 			""", AllowOneLevel,
-			expected: Result(0, "if", "MyClass.MyProperty.get", 1));
+			Result(0, "if", "MyClass.MyProperty.get", 1));
 
 	[Test]
 	public async Task WhenInTopLevelStatements_ShouldNotIncludeTheTypes()
-		=> await AnalyzerVerifier<MaxNestingDepthAnalyzer>.VerifyAsync(
+		=> await AnalyzerVerifier<MaxNestingDepthAnalyzer>.VerifyTopLevelStatementsAsync(
 			"""
 			if (args.Length > 0) { {|#0:if|} (args.Length > 1) { } }
 
@@ -111,7 +110,7 @@ public sealed class MaxNestingDepthAnalyzerTests
 			public struct MyStruct { public void MyMethod(bool a) { if (a) { {|#2:if|} (a) { } } } }
 			public record MyRecord { public void MyMethod(bool a) { if (a) { {|#3:if|} (a) { } } } }
 			public interface IMyInterface { void MyMethod(bool a) { if (a) { {|#4:if|} (a) { } } } }
-			""", AllowOneLevel, OutputKind.ConsoleApplication,
+			""", AllowOneLevel,
 			Result(0, "if", "<top-level-statements-entry-point>", 1),
 			Result(1, "if", "MyClass.MyMethod(bool)", 1),
 			Result(2, "if", "MyStruct.MyMethod(bool)", 1),
@@ -128,7 +127,7 @@ public sealed class MaxNestingDepthAnalyzerTests
 			  		{{statement}}
 			  	}
 			  }
-			  """, AllowOneLevel, expected: expected);
+			  """, AllowOneLevel, expected);
 
 	private static DiagnosticResult Result(int location, string keyword, string member, int maximum)
 		=> new DiagnosticResult(DiagnosticDescriptors.NestingDepth)

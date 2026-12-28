@@ -1,4 +1,3 @@
-using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Testing;
 using Testably.Guardrails.Design;
 using Testably.Guardrails.Tests.Verifiers;
@@ -48,7 +47,7 @@ public sealed class TooManyParametersAnalyzerTests
 			{
 				void {|#4:Method|}(int a, int b);
 			}
-			""", AllowOneParameter, OutputKind.DynamicallyLinkedLibrary,
+			""", AllowOneParameter,
 			Result(0, "MyClass.MyClass(int, int)", 2, 1),
 			Result(1, "MyClass.Static(int, int)", 2, 1),
 			Result(2, "Primary.Primary(int, int)", 2, 1),
@@ -88,7 +87,7 @@ public sealed class TooManyParametersAnalyzerTests
 
 			public readonly record struct MyRecordStruct(int A, int B);
 			""", AllowOneParameter,
-			expected: Result(0, "MyRecord.MyRecord(int, int, int)", 3, 1));
+			Result(0, "MyRecord.MyRecord(int, int, int)", 3, 1));
 
 	[Test]
 	public async Task WhenSignatureIsPredetermined_ShouldNotBeReported()

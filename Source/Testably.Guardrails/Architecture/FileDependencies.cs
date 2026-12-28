@@ -25,10 +25,26 @@ internal sealed class FileDependencies(SemanticModelAnalysisContext context, Imm
 	/// </summary>
 	private readonly HashSet<string> _reportedUsings = new(StringComparer.Ordinal);
 
+	/// <summary>
+	///     The rules that can apply to this file by the namespace that they forbid.
+	/// </summary>
+	private readonly Dictionary<INamespaceSymbol, DependencyRule[]> _rulesByTarget =
+		new(SymbolEqualityComparer.Default);
+
+	private ImmutableArray<DependencyRule> _rules = rules;
+
 	public void Analyze()
 	{
-		foreach (SyntaxNode node in context.SemanticModel.SyntaxTree.GetRoot(context.CancellationToken)
-			         .DescendantNodes(node => node is not UsingDirectiveSyntax))
+		SyntaxNode root = context.SemanticModel.SyntaxTree.GetRoot(context.CancellationToken);
+		// Binding every name is expensive, so it is skipped for files that no rule restricts.
+		string[] namespaces = ["", ..GetDeclaredNamespaces(root),];
+		_rules = _rules.RemoveAll(rule => !namespaces.Any(rule.Restricts));
+		if (_rules.IsEmpty)
+		{
+			return;
+		}
+
+		foreach (SyntaxNode node in root.DescendantNodes(node => node is not UsingDirectiveSyntax))
 		{
 			switch (node)
 			{
@@ -94,7 +110,7 @@ internal sealed class FileDependencies(SemanticModelAnalysisContext context, Imm
 			// one, each member would only repeat the report of the directive.
 			{ ContainingType: not null, } when (IsExtensionMember(symbol) ||
 			                                    (symbol.IsStatic && GetQualifier(name) is null)) &&
-			                                   !_reportedUsings.Contains(GetName(symbol.ContainingNamespace))
+			                                   !IsReportedUsing(symbol.ContainingNamespace)
 				=> [GetOutermostType(symbol.ContainingType),],
 			_ => [],
 		};
@@ -137,12 +153,32 @@ internal sealed class FileDependencies(SemanticModelAnalysisContext context, Imm
 			_ => null,
 		};
 
+	private bool IsReportedUsing(INamespaceSymbol @namespace)
+		=> _reportedUsings.Count > 0 && _reportedUsings.Contains(GetName(@namespace));
+
+	private DependencyRule[] GetRules(INamespaceSymbol target)
+	{
+		if (!_rulesByTarget.TryGetValue(target, out DependencyRule[]? targetRules))
+		{
+			string name = GetName(target);
+			targetRules = _rules.Where(rule => rule.Forbids(name)).ToArray();
+			_rulesByTarget.Add(target, targetRules);
+		}
+
+		return targetRules;
+	}
+
 	private bool Report(SyntaxNode node, string[]? sources, INamespaceSymbol targetNamespace, ISymbol dependency)
 	{
-		string target = GetName(targetNamespace);
+		DependencyRule[] targetRules = GetRules(targetNamespace);
+		if (targetRules.Length == 0)
+		{
+			return false;
+		}
+
 		foreach (string source in sources ?? [GetNamespace(node),])
 		{
-			if (rules.FirstOrDefault(rule => rule.Forbids(source, target)) is not { } rule)
+			if (targetRules.FirstOrDefault(rule => rule.Restricts(source)) is not { } rule)
 			{
 				continue;
 			}
@@ -154,7 +190,7 @@ internal sealed class FileDependencies(SemanticModelAnalysisContext context, Imm
 				rule.Reason is null ? "" : ": " + rule.Reason));
 			if (sources is not null)
 			{
-				_reportedUsings.Add(target);
+				_reportedUsings.Add(GetName(targetNamespace));
 			}
 
 			return true;
@@ -168,13 +204,15 @@ internal sealed class FileDependencies(SemanticModelAnalysisContext context, Imm
 	/// </summary>
 	private string[] GetNamespacesInScope(UsingDirectiveSyntax usingDirective)
 	{
-		string[] namespaces = usingDirective.Parent!
-			.DescendantNodesAndSelf(node => node is CompilationUnitSyntax or BaseNamespaceDeclarationSyntax)
-			.OfType<BaseNamespaceDeclarationSyntax>()
-			.Select(declaration => GetNamespace(declaration))
-			.ToArray();
+		string[] namespaces = GetDeclaredNamespaces(usingDirective.Parent!).ToArray();
 		return namespaces.Length == 0 ? [""] : namespaces;
 	}
+
+	private IEnumerable<string> GetDeclaredNamespaces(SyntaxNode scope)
+		=> scope
+			.DescendantNodesAndSelf(node => node is CompilationUnitSyntax or BaseNamespaceDeclarationSyntax)
+			.OfType<BaseNamespaceDeclarationSyntax>()
+			.Select(GetNamespace);
 
 	private string GetNamespace(SyntaxNode node)
 		=> node.FirstAncestorOrSelf<BaseNamespaceDeclarationSyntax>() is { } declaration &&

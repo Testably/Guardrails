@@ -21,7 +21,26 @@ internal sealed class CognitiveComplexityWalker(ISymbol member, SemanticModel se
 	public override void VisitIfStatement(IfStatementSyntax node)
 	{
 		AddNestedIncrement();
-		VisitIfBranches(node);
+
+		// A loop, because a recursion over the `else if` branches would not be protected against a stack overflow.
+		IfStatementSyntax? branch = node;
+		while (branch is not null)
+		{
+			Visit(branch.Condition);
+			VisitNested(branch.Statement);
+			if (branch.Else is null)
+			{
+				return;
+			}
+
+			Complexity++;
+			StatementSyntax elseStatement = branch.Else.Statement;
+			branch = elseStatement as IfStatementSyntax;
+			if (branch is null)
+			{
+				VisitNested(elseStatement);
+			}
+		}
 	}
 
 	public override void VisitSwitchStatement(SwitchStatementSyntax node)
@@ -128,31 +147,6 @@ internal sealed class CognitiveComplexityWalker(ISymbol member, SemanticModel se
 		AddNestedIncrement();
 		Visit(node.Expression);
 		VisitNested(node.Statement);
-	}
-
-	/// <remarks>
-	///     A loop, because a recursion would not be protected against a stack overflow.
-	/// </remarks>
-	private void VisitIfBranches(IfStatementSyntax node)
-	{
-		IfStatementSyntax? branch = node;
-		while (branch is not null)
-		{
-			Visit(branch.Condition);
-			VisitNested(branch.Statement);
-			if (branch.Else is null)
-			{
-				return;
-			}
-
-			Complexity++;
-			StatementSyntax elseStatement = branch.Else.Statement;
-			branch = elseStatement as IfStatementSyntax;
-			if (branch is null)
-			{
-				VisitNested(elseStatement);
-			}
-		}
 	}
 
 	private void VisitAll<T>(SeparatedSyntaxList<T> nodes)

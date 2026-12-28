@@ -69,7 +69,6 @@ public sealed class TooManyParametersAnalyzer : DiagnosticAnalyzer
 	///     A positional record is the type that groups the parameters.
 	/// </summary>
 	private static bool IsPositionalRecord(IMethodSymbol method, CancellationToken cancellationToken)
-		=> method.ContainingType.IsRecord &&
-		   method.DeclaringSyntaxReferences
-			   .Any(reference => reference.GetSyntax(cancellationToken) is RecordDeclarationSyntax);
+		=> method.DeclaringSyntaxReferences
+			.Any(reference => reference.GetSyntax(cancellationToken) is RecordDeclarationSyntax);
 }

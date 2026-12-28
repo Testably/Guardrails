@@ -15,11 +15,19 @@ public static class AnalyzerVerifier<TAnalyzer>
 	where TAnalyzer : DiagnosticAnalyzer, new()
 {
 	public static async Task VerifyAsync(string source, string? editorConfig = null,
-		OutputKind outputKind = OutputKind.DynamicallyLinkedLibrary, params DiagnosticResult[] expected)
-		=> await VerifyAsync([("Test.cs", source),], editorConfig, outputKind, expected);
+		params DiagnosticResult[] expected)
+		=> await VerifyAsync([("Test.cs", source),], editorConfig, expected);
 
 	public static async Task VerifyAsync((string FileName, string Content)[] sources, string? editorConfig = null,
-		OutputKind outputKind = OutputKind.DynamicallyLinkedLibrary, params DiagnosticResult[] expected)
+		params DiagnosticResult[] expected)
+		=> await RunAsync(sources, editorConfig, OutputKind.DynamicallyLinkedLibrary, expected);
+
+	public static async Task VerifyTopLevelStatementsAsync(string source, string? editorConfig = null,
+		params DiagnosticResult[] expected)
+		=> await RunAsync([("Test.cs", source),], editorConfig, OutputKind.ConsoleApplication, expected);
+
+	private static async Task RunAsync((string FileName, string Content)[] sources, string? editorConfig,
+		OutputKind outputKind, DiagnosticResult[] expected)
 	{
 		Test test = new()
 		{
