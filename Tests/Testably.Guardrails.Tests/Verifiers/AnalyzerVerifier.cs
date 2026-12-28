@@ -5,6 +5,7 @@ using Microsoft.CodeAnalysis.CSharp.Testing;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Testing;
 using Testably.Guardrails.Generators;
+using Testably.Guardrails.Maintainability;
 
 namespace Testably.Guardrails.Tests.Verifiers;
 
@@ -14,6 +15,14 @@ namespace Testably.Guardrails.Tests.Verifiers;
 public static class AnalyzerVerifier<TAnalyzer>
 	where TAnalyzer : DiagnosticAnalyzer, new()
 {
+	/// <remarks>
+	///     The check adds a <c>#pragma warning disable</c> without a reason, which is reported itself.
+	/// </remarks>
+	private static TestBehaviors SkippedSuppressionCheck
+		=> typeof(TAnalyzer) == typeof(SuppressionWithoutReasonAnalyzer)
+			? TestBehaviors.SkipSuppressionCheck
+			: TestBehaviors.None;
+
 	public static async Task VerifyAsync(string source, string? editorConfig = null,
 		params DiagnosticResult[] expected)
 		=> await VerifyAsync([("Test.cs", source),], editorConfig, expected);
@@ -32,7 +41,7 @@ public static class AnalyzerVerifier<TAnalyzer>
 		Test test = new()
 		{
 			ReferenceAssemblies = ReferenceAssemblies.Net.Net90,
-			TestBehaviors = TestBehaviors.SkipGeneratedSourcesCheck,
+			TestBehaviors = TestBehaviors.SkipGeneratedSourcesCheck | SkippedSuppressionCheck,
 			TestState = { OutputKind = outputKind, },
 		};
 		foreach ((string fileName, string content) in sources)
