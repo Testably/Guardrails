@@ -128,7 +128,7 @@ public sealed class ForbiddenDependencyAnalyzer : DiagnosticAnalyzer
 			GetForbiddenNamespaces(context.Options.AnalyzerConfigOptionsProvider.GetOptions(tree))
 				.Select(NamespacePattern.TryParse)
 				.OfType<NamespacePattern>()
-				.Select(pattern => new DependencyRule(NamespacePattern.Any, pattern, null)));
+				.Select(pattern => new DependencyRule(NamespacePattern.Any, pattern, reason: null)));
 		if (rules.IsEmpty)
 		{
 			return;

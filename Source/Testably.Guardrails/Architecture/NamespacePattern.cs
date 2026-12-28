@@ -11,7 +11,7 @@ namespace Testably.Guardrails.Architecture;
 internal sealed class NamespacePattern
 {
 	private const string Wildcard = ".*";
-	public static readonly NamespacePattern Any = new("", true);
+	public static readonly NamespacePattern Any = new("", includesChildren: true);
 
 	private readonly bool _includesChildren;
 	private readonly string _namespace;

@@ -16,7 +16,7 @@ internal static class DiagnosticDescriptors
 		"The dependency rule has no effect: {0}",
 		ConfigurationCategory,
 		DiagnosticSeverity.Warning,
-		true,
+		isEnabledByDefault: true,
 		"A rule with an invalid configuration does not report anything.",
 		HelpLink + "grd0001",
 		WellKnownDiagnosticTags.CompilationEnd);
@@ -27,7 +27,7 @@ internal static class DiagnosticDescriptors
 		"'{0}' has a cognitive complexity of {1}, which exceeds the maximum of {2}",
 		ComplexityCategory,
 		DiagnosticSeverity.Warning,
-		true,
+		isEnabledByDefault: true,
 		"Code with many nested branches is hard to understand. Extract methods or use guard clauses.",
 		HelpLink + "grd1001");
 
@@ -37,7 +37,7 @@ internal static class DiagnosticDescriptors
 		"This '{0}' in '{1}' exceeds the maximum nesting depth of {2}",
 		ComplexityCategory,
 		DiagnosticSeverity.Warning,
-		true,
+		isEnabledByDefault: true,
 		"Deeply nested code is hard to follow. Return early with guard clauses or extract methods.",
 		HelpLink + "grd1003");
 
@@ -47,7 +47,7 @@ internal static class DiagnosticDescriptors
 		"'{0}' has {1} parameters, which exceeds the maximum of {2}",
 		DesignCategory,
 		DiagnosticSeverity.Warning,
-		true,
+		isEnabledByDefault: true,
 		"A long parameter list is hard to call correctly. Group related parameters into a type.",
 		HelpLink + "grd2001");
 
@@ -57,7 +57,7 @@ internal static class DiagnosticDescriptors
 		"'{0}' must not depend on '{1}'{2}",
 		ArchitectureCategory,
 		DiagnosticSeverity.Warning,
-		true,
+		isEnabledByDefault: true,
 		"The architecture rules of the project do not allow this dependency between namespaces.",
 		HelpLink + "grd3001");
 }

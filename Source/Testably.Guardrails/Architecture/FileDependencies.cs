@@ -178,7 +178,7 @@ internal sealed class FileDependencies(SemanticModelAnalysisContext context, Imm
 
 	private string GetNamespace(SyntaxNode node)
 		=> node.FirstAncestorOrSelf<BaseNamespaceDeclarationSyntax>() is { } declaration &&
-		   context.SemanticModel.GetDeclaredSymbol(declaration) is INamespaceSymbol @namespace
+		   context.SemanticModel.GetDeclaredSymbol(declaration, context.CancellationToken) is INamespaceSymbol @namespace
 			? GetName(@namespace)
 			: "";
 
