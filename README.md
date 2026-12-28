@@ -7,7 +7,73 @@
 
 Roslyn analyzers that enforce architecture and code-quality rules at compile time.
 
-> This project is under construction and contains no rules yet.
+> This project is a prototype. Rules and options can still change.
+
+## Rules
+
+All rules are warnings by default. Change the severity and the limits in the `.editorconfig`.
+
+| Rule | Reports | Option | Default |
+|------|---------|--------|---------|
+| [GRD0001](#grd0001) | Configuration without effect | | |
+| [GRD1001](#grd1001) | Members with a high cognitive complexity | `max_cognitive_complexity` | 15 |
+| [GRD1003](#grd1003) | Control flow that is nested too deeply | `max_nesting_depth` | 4 |
+| [GRD2001](#grd2001) | Methods and constructors with too many parameters | `max_parameters` | 7 |
+| [GRD3001](#grd3001) | Dependencies on a forbidden namespace | `guardrails.forbidden_namespaces` | |
+
+### GRD0001
+
+A dependency rule for [GRD3001](#grd3001) can never report anything: `To` is missing, a namespace is written incorrectly, `From` has no value, or `To` includes all of `From`. The build reports it, but the editor does not while you type.
+
+### GRD1001
+
+The cognitive complexity of a member is too high. Every branch, loop, `catch`, conditional expression, `switch`, recursion and sequence of the same logical operator adds one. Branches, loops, `catch`, conditional expressions and `switch` add one more for each level they are nested in, where lambdas and local functions count as a level. The recursion of a local function does not count.
+
+```ini
+[*.cs]
+dotnet_diagnostic.GRD1001.severity = warning
+dotnet_diagnostic.GRD1001.max_cognitive_complexity = 15
+```
+
+Use `[AllowComplexity]` for an exception. On a type it applies to each member, and the attribute on a member takes precedence. It has no effect on a local function, which counts towards its member. Set the limit for the file in the `.editorconfig` to allow complex top-level statements.
+
+### GRD1003
+
+An `if`, `switch`, `try` or loop is nested too deeply. Return early with guard clauses or extract a method. An `else if` does not add a level.
+
+```ini
+[*.cs]
+dotnet_diagnostic.GRD1003.max_nesting_depth = 4
+```
+
+### GRD2001
+
+A method or constructor has too many parameters. Group related parameters into a type. Positional records are not reported, because they are such a type. Overrides, interface implementations and `extern` or `[LibraryImport]` methods are not reported, because their signature is given.
+
+```ini
+[*.cs]
+dotnet_diagnostic.GRD2001.max_parameters = 7
+```
+
+### GRD3001
+
+The code uses a namespace that an architecture rule forbids. The rule reports `using` directives, every type that is named in the code, and extension methods and static members that are used without the name of their type. When a `using` directive in the same file is already reported, it does not repeat it for these members. It does not report a type that is only inferred, like in `var order = repository.Load();`.
+
+Declare rules between namespaces with an attribute. Without `From`, the rule applies to the whole project:
+
+```csharp
+[assembly: ForbiddenDependency(From = "MyApp.Domain.*", To = "MyApp.Infrastructure.*", Reason = "The domain must not know the database")]
+```
+
+Or forbid namespaces for a folder in the `.editorconfig`:
+
+```ini
+[src/MyApp.Domain/**.cs]
+dotnet_diagnostic.GRD3001.severity = error
+guardrails.forbidden_namespaces = MyApp.Infrastructure.*, Microsoft.EntityFrameworkCore.*
+```
+
+A namespace that ends with `.*` includes itself and all namespaces below it, any other matches exactly. Code inside a forbidden namespace can always use it. [GRD0001](#grd0001) reports a rule that has no effect.
 
 ## Attributes
 

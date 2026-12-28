@@ -1,0 +1,63 @@
+using Microsoft.CodeAnalysis;
+
+namespace Testably.Guardrails;
+
+internal static class DiagnosticDescriptors
+{
+	private const string ArchitectureCategory = "Architecture";
+	private const string ComplexityCategory = "Complexity";
+	private const string ConfigurationCategory = "Configuration";
+	private const string DesignCategory = "Design";
+	private const string HelpLink = "https://github.com/Testably/Guardrails#";
+
+	public static readonly DiagnosticDescriptor InvalidConfiguration = new(
+		"GRD0001",
+		"Invalid configuration of a rule",
+		"The dependency rule has no effect: {0}",
+		ConfigurationCategory,
+		DiagnosticSeverity.Warning,
+		isEnabledByDefault: true,
+		"A rule with an invalid configuration does not report anything.",
+		HelpLink + "grd0001",
+		WellKnownDiagnosticTags.CompilationEnd);
+
+	public static readonly DiagnosticDescriptor CognitiveComplexity = new(
+		"GRD1001",
+		"Cognitive complexity is too high",
+		"'{0}' has a cognitive complexity of {1}, which exceeds the maximum of {2}",
+		ComplexityCategory,
+		DiagnosticSeverity.Warning,
+		isEnabledByDefault: true,
+		"Code with many nested branches is hard to understand. Extract methods or use guard clauses.",
+		HelpLink + "grd1001");
+
+	public static readonly DiagnosticDescriptor NestingDepth = new(
+		"GRD1003",
+		"Control flow is nested too deeply",
+		"This '{0}' in '{1}' exceeds the maximum nesting depth of {2}",
+		ComplexityCategory,
+		DiagnosticSeverity.Warning,
+		isEnabledByDefault: true,
+		"Deeply nested code is hard to follow. Return early with guard clauses or extract methods.",
+		HelpLink + "grd1003");
+
+	public static readonly DiagnosticDescriptor TooManyParameters = new(
+		"GRD2001",
+		"Too many parameters",
+		"'{0}' has {1} parameters, which exceeds the maximum of {2}",
+		DesignCategory,
+		DiagnosticSeverity.Warning,
+		isEnabledByDefault: true,
+		"A long parameter list is hard to call correctly. Group related parameters into a type.",
+		HelpLink + "grd2001");
+
+	public static readonly DiagnosticDescriptor ForbiddenDependency = new(
+		"GRD3001",
+		"Forbidden dependency",
+		"'{0}' must not depend on '{1}'{2}",
+		ArchitectureCategory,
+		DiagnosticSeverity.Warning,
+		isEnabledByDefault: true,
+		"The architecture rules of the project do not allow this dependency between namespaces.",
+		HelpLink + "grd3001");
+}
