@@ -36,6 +36,7 @@ All rules are warnings by default. Change the severity and the limits in the `.e
 | [GRD3001](#grd3001) | Dependencies on a forbidden namespace | `guardrails.forbidden_namespaces` | |
 | [GRD3002](#grd3002) | Members that must not be used | `guardrails.restricted_members` | |
 | [GRD4001](#grd4001) | Suppressed warnings without a reason | | |
+| [GRD4002](#grd4002) | Exceptions that are ignored without a comment | | |
 | [GRD5001](#grd5001) | Text that depends on the current culture | | |
 | [GRD5002](#grd5002) | Methods and lambdas that are `async void` | | |
 | [GRD5003](#grd5003) | Code that blocks until a task is completed | | |
@@ -119,6 +120,19 @@ A warning is suppressed without an explanation. Write the reason of a `#pragma w
 ```
 
 The rule does not see warnings that are turned off in the `.editorconfig` or with `NoWarn`.
+
+### GRD4002
+
+A `catch` without any code hides the exception. Handle it, or explain in a comment why it can be ignored:
+
+```csharp
+catch (IOException)
+{
+    // The file is only a cache, so it is created again
+}
+```
+
+The rule also applies to specific exceptions like the `IOException` above. [CA1031](https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1031) reports code that catches general exceptions, whether or not it handles them.
 
 ### GRD5001
 
