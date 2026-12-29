@@ -61,6 +61,16 @@ internal static class DiagnosticDescriptors
 		"A failed test shows its name and the reason of the assertion, but not a comment.",
 		HelpLink + "grt2001");
 
+	public static readonly DiagnosticDescriptor BlankLineBeforeAssertion = new(
+		"GRT2002",
+		"No empty line before the first assertion",
+		"Add an empty line before the first assertion of the test '{0}'",
+		ReadabilityCategory,
+		DiagnosticSeverity.Warning,
+		isEnabledByDefault: true,
+		"An empty line shows where the assertions of a test start.",
+		HelpLink + "grt2002");
+
 	public static readonly DiagnosticDescriptor InvalidConfiguration = new(
 		"GRT0001",
 		"Invalid configuration of a rule",
