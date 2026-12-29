@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using Microsoft.CodeAnalysis;
@@ -31,19 +32,38 @@ public sealed class NestedConditionalAnalyzer : DiagnosticAnalyzer
 	/// </remarks>
 	private static void AnalyzeConditional(SyntaxNodeAnalysisContext context)
 	{
-		if (GetEnclosingConditional(context.Node) is { } enclosing && GetEnclosingConditional(enclosing) is null)
+		ConditionalExpressionSyntax conditional = (ConditionalExpressionSyntax)context.Node;
+		if (IsNested(conditional) && !GetEnclosingConditionals(conditional).Any(IsNested))
 		{
 			context.ReportDiagnostic(Diagnostic.Create(DiagnosticDescriptors.NestedConditional,
-				context.Node.GetLocation()));
+				conditional.GetLocation()));
 		}
 	}
+
+	private static bool IsNested(ConditionalExpressionSyntax conditional)
+		=> GetEnclosingConditionals(conditional).FirstOrDefault() is { } enclosing &&
+		   !IsNextLineOfChain(enclosing, conditional);
+
+	/// <summary>
+	///     Whether each condition starts a line together with its value, so that the chain reads like a table.
+	/// </summary>
+	private static bool IsNextLineOfChain(ConditionalExpressionSyntax previous, ConditionalExpressionSyntax next)
+		=> previous.WhenFalse == next &&
+		   HasValueOnLineOfCondition(previous) &&
+		   HasValueOnLineOfCondition(next) &&
+		   GetLine(previous.WhenTrue.GetLastToken()) < GetLine(next.GetFirstToken());
+
+	private static bool HasValueOnLineOfCondition(ConditionalExpressionSyntax conditional)
+		=> GetLine(conditional.Condition.GetLastToken()) == GetLine(conditional.WhenTrue.GetFirstToken());
+
+	private static int GetLine(SyntaxToken token)
+		=> token.GetLocation().GetLineSpan().StartLinePosition.Line;
 
 	/// <remarks>
 	///     A lambda is read on its own, so it does not continue the nesting.
 	/// </remarks>
-	private static ConditionalExpressionSyntax? GetEnclosingConditional(SyntaxNode node)
+	private static IEnumerable<ConditionalExpressionSyntax> GetEnclosingConditionals(SyntaxNode node)
 		=> node.Ancestors()
 			.TakeWhile(ancestor => ancestor is not (AnonymousFunctionExpressionSyntax or StatementSyntax))
-			.OfType<ConditionalExpressionSyntax>()
-			.FirstOrDefault();
+			.OfType<ConditionalExpressionSyntax>();
 }
