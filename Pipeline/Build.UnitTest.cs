@@ -16,6 +16,7 @@ partial class Build
 	Project[] UnitTestProjects =>
 	[
 		Solution.Tests.Testably_Guardrails_Tests,
+		Solution.Tests.Testably_Guardrails_TestConventions_Tests,
 	];
 
 	Target DotNetUnitTests => _ => _

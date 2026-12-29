@@ -7,6 +7,7 @@ using Fallout.Common.Tools.DotNet;
 using Fallout.Common.Tools.GitVersion;
 using Fallout.Common.Utilities;
 using Fallout.Common.Utilities.Collections;
+using Fallout.Solutions;
 using Serilog;
 using static Fallout.Common.Tools.DotNet.DotNetTasks;
 
@@ -70,9 +71,12 @@ partial class Build
 			Log.Information("Cleaned {path}...", TestResultsDirectory);
 
 			// The Pack target collects every package below bin, also those of earlier builds.
-			(Solution.Testably_Guardrails.Directory / "bin")
-				.GlobFiles("**/*.nupkg", "**/*.snupkg")
-				.DeleteFiles();
+			foreach (Project project in PackageProjects)
+			{
+				(project.Directory / "bin")
+					.GlobFiles("**/*.nupkg", "**/*.snupkg")
+					.DeleteFiles();
+			}
 		});
 
 	Target Restore => _ => _

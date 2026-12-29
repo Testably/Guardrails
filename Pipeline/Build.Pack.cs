@@ -14,6 +14,12 @@ namespace Build;
 
 partial class Build
 {
+	Project[] PackageProjects =>
+	[
+		Solution.Testably_Guardrails,
+		Solution.Testably_Guardrails_TestConventions,
+	];
+
 	Target UpdateReadme => _ => _
 		.DependsOn(Clean)
 		.Before(Compile)
@@ -68,10 +74,7 @@ partial class Build
 			packagesDirectory.CreateOrCleanDirectory();
 
 			List<string> packages = new();
-			foreach (Project project in new[]
-			         {
-				         Solution.Testably_Guardrails,
-			         })
+			foreach (Project project in PackageProjects)
 			{
 				foreach (string package in
 				         Directory.EnumerateFiles(project.Directory / "bin", "*.nupkg", SearchOption.AllDirectories))
