@@ -32,16 +32,16 @@ All rules are warnings by default. Change the severity and the limits in the `.e
 | [GRD0001](#grd0001) | Configuration without effect | | | |
 | [GRD1001](#grd1001) | Members with a high cognitive complexity | `max_cognitive_complexity` | 15 | |
 | [GRD1003](#grd1003) | Control flow that is nested too deeply | `max_nesting_depth` | 4 | |
-| [GRD1004](#grd1004) | Conditional expressions that are nested in another one | | | |
+| [GRD1004](#grd1004) | Conditional expressions that are nested in another one | | | ✔ |
 | [GRD2001](#grd2001) | Methods and constructors with too many parameters | `max_parameters` | 7 | |
 | [GRD3001](#grd3001) | Members that must not be used | `guardrails.restricted_members` | | |
 | [GRD4001](#grd4001) | Suppressed warnings without a reason | | | |
 | [GRD4002](#grd4002) | Exceptions that are ignored without a comment | | | |
 | [GRD4003](#grd4003) | `true`, `false` and `null` as arguments without a name | | | ✔ |
 | [GRD4004](#grd4004) | Overloads that are not next to each other | | | ✔ |
-| [GRD5001](#grd5001) | Text that depends on the current culture | | | |
-| [GRD5002](#grd5002) | Methods and lambdas that are `async void` | | | |
-| [GRD5003](#grd5003) | Code that blocks until a task is completed | | | |
+| [GRD5001](#grd5001) | Text that depends on the current culture | | | ✔ |
+| [GRD5002](#grd5002) | Methods and lambdas that are `async void` | | | ✔ |
+| [GRD5003](#grd5003) | Code that blocks until a task is completed | | | ✔ |
 | [GRD5004](#grd5004) | Calls that do not pass on an available cancellation token | | | ✔ |
 
 ### GRD0001
@@ -80,6 +80,8 @@ string size = count < 10 ? "small"
     : count < 100 ? "medium"
     : "large";
 ```
+
+The code fix writes a chain like this. It is not available when the nested expression is in another place, or when the chain contains a comment.
 
 ### GRD2001
 
@@ -157,17 +159,23 @@ string text = string.Create(CultureInfo.InvariantCulture, $"{price} EUR"); // al
 
 Use `FormattableString.Invariant($"...")` before .NET 6, or `CultureInfo.CurrentCulture` for text that is meant for the user. Formats that are the same in every culture, like `{date:O}` or `{number:X}`, are not reported, and neither are integers that cannot be negative, like `list.Count`. Combine the rule with [CA1305](https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1305), which reports method calls like `price.ToString()`.
 
+The code fix uses the invariant culture, so check whether the text is meant for the user before you apply it.
+
 ### GRD5002
 
 The caller of an `async void` method can neither await it nor catch its exceptions, which end the process. Return a `Task` instead. A lambda is `async void` when it is passed as an `Action`, for example in `list.ForEach(async item => ...)`.
 
 Event handlers, overrides and interface implementations are not reported, because their signature is given.
 
+The code fix returns a `Task` from a method or local function. Check the callers afterwards, because they do not await it yet. It is not available for lambdas and partial methods.
+
 ### GRD5003
 
 `Result`, `Wait()` or `GetAwaiter().GetResult()` blocks the thread until a task is completed, which can cause a deadlock. Use `await` instead.
 
 The rule does not report a task when the same member checks its `IsCompleted` or `IsCompletedSuccessfully` before, or when it is the parameter of a `ContinueWith`. Turn on [CA1849](https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1849) as well: it reports most blocking calls in methods that return a task, so this rule only reports there what CA1849 misses, for example a `ValueTask`.
+
+The code fix is only available in a function that is already `async`, because another return type also changes the callers. An exception is then no longer wrapped in an `AggregateException`.
 
 ### GRD5004
 
