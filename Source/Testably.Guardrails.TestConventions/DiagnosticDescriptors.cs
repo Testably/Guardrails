@@ -30,6 +30,16 @@ internal static class DiagnosticDescriptors
 		"Names with the same structure are easier to read and to find.",
 		HelpLink + "grt1002");
 
+	public static readonly DiagnosticDescriptor TestOrder = new(
+		"GRT1003",
+		"Tests are not in alphabetical order",
+		"Move the test '{0}' before '{1}' to keep the alphabetical order",
+		StructureCategory,
+		DiagnosticSeverity.Warning,
+		isEnabledByDefault: true,
+		"In a sorted class, a test is easy to find and new tests do not all end up at the end.",
+		HelpLink + "grt1003");
+
 	public static readonly DiagnosticDescriptor InvalidConfiguration = new(
 		"GRT0001",
 		"Invalid configuration of a rule",

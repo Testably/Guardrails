@@ -1,12 +1,18 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
 	<ItemGroup>
+		<Compile Include="..\Testably.Guardrails.Tests\Verifiers\CodeFixVerifier.cs" Link="Verifiers\CodeFixVerifier.cs"/>
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\Source\Testably.Guardrails.TestConventions.CodeFixers\Testably.Guardrails.TestConventions.CodeFixers.csproj"/>
 		<ProjectReference Include="..\..\Source\Testably.Guardrails.TestConventions\Testably.Guardrails.TestConventions.csproj"/>
 	</ItemGroup>
 
 	<ItemGroup>
 		<PackageReference Include="Microsoft.CodeAnalysis"/>
 		<PackageReference Include="Microsoft.CodeAnalysis.CSharp.Analyzer.Testing"/>
+		<PackageReference Include="Microsoft.CodeAnalysis.CSharp.CodeFix.Testing"/>
 		<PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces"/>
 	</ItemGroup>
 
