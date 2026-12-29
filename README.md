@@ -37,6 +37,8 @@ All rules are warnings by default. Change the severity and the limits in the `.e
 | [GRD3002](#grd3002) | Members that must not be used | `guardrails.restricted_members` | |
 | [GRD4001](#grd4001) | Suppressed warnings without a reason | | |
 | [GRD5001](#grd5001) | Text that depends on the current culture | | |
+| [GRD5002](#grd5002) | Methods and lambdas that are `async void` | | |
+| [GRD5003](#grd5003) | Code that blocks until a task is completed | | |
 
 ### GRD0001
 
@@ -128,6 +130,18 @@ string text = string.Create(CultureInfo.InvariantCulture, $"{price} EUR"); // al
 ```
 
 Use `FormattableString.Invariant($"...")` before .NET 6, or `CultureInfo.CurrentCulture` for text that is meant for the user. Formats that are the same in every culture, like `{date:O}` or `{number:X}`, are not reported, and neither are integers that cannot be negative, like `list.Count`. Combine the rule with [CA1305](https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1305), which reports method calls like `price.ToString()`.
+
+### GRD5002
+
+The caller of an `async void` method can neither await it nor catch its exceptions, which end the process. Return a `Task` instead. A lambda is `async void` when it is passed as an `Action`, for example in `list.ForEach(async item => ...)`.
+
+Event handlers, overrides and interface implementations are not reported, because their signature is given.
+
+### GRD5003
+
+`Result`, `Wait()` or `GetAwaiter().GetResult()` blocks the thread until a task is completed, which can cause a deadlock. Use `await` instead.
+
+The rule does not report a task when the same member checks its `IsCompleted` or `IsCompletedSuccessfully` before, or when it is the parameter of a `ContinueWith`. Turn on [CA1849](https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1849) as well: it reports most blocking calls in methods that return a task, so this rule only reports there what CA1849 misses, for example a `ValueTask`.
 
 ## Attributes
 
