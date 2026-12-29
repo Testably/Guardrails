@@ -43,9 +43,7 @@ public sealed class UnnamedLiteralAnalyzer : DiagnosticAnalyzer
 			return;
 		}
 
-		string name = SyntaxFacts.GetKeywordKind(parameter.Name) is SyntaxKind.None
-			? parameter.Name
-			: "@" + parameter.Name;
+		string name = parameter.Name.EscapeKeyword();
 		context.ReportDiagnostic(Diagnostic.Create(DiagnosticDescriptors.UnnamedLiteral,
 			argument.GetLocation(),
 			ImmutableDictionary<string, string?>.Empty.Add("Name", name),

@@ -14,3 +14,4 @@
  GRD5001 | Reliability     | Warning  | Text depends on the current culture
  GRD5002 | Reliability     | Warning  | Async void
  GRD5003 | Reliability     | Warning  | Blocking on async code
+ GRD5004 | Reliability     | Warning  | Cancellation token not passed on
