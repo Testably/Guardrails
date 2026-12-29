@@ -83,6 +83,16 @@ internal static class DiagnosticDescriptors
 		"Without a reason, nobody knows later whether the suppression is still needed.",
 		HelpLink + "grd4001");
 
+	public static readonly DiagnosticDescriptor EmptyCatch = new(
+		"GRD4002",
+		"Empty catch without a comment",
+		"Handle the exception or explain in a comment why it can be ignored",
+		MaintainabilityCategory,
+		DiagnosticSeverity.Warning,
+		isEnabledByDefault: true,
+		"An empty catch hides errors, so that the cause of a problem is hard to find.",
+		HelpLink + "grd4002");
+
 	public static readonly DiagnosticDescriptor CultureDependentText = new(
 		"GRD5001",
 		"Text depends on the current culture",
