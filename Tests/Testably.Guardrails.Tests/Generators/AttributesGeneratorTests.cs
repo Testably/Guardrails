@@ -15,9 +15,6 @@ public sealed class AttributesGeneratorTests
 		"""
 		using Testably.Guardrails;
 
-		[assembly: ForbiddenDependency(From = "A.*", To = "B.*", Reason = "layers")]
-		[assembly: ForbiddenDependency(To = "C")]
-
 		[AllowComplexity(Max = 20, Reason = "class")]
 		public class MyClass
 		{
@@ -69,7 +66,7 @@ public sealed class AttributesGeneratorTests
 			.Where(constructor => constructor.Kind == HandleKind.MethodDefinition)
 			.Select(constructor => reader.GetMethodDefinition((MethodDefinitionHandle)constructor).GetDeclaringType())
 			.Select(type => reader.GetString(reader.GetTypeDefinition(type).Name))
-			.Where(name => name is "ForbiddenDependencyAttribute" or "AllowComplexityAttribute");
+			.Where(name => name is "AllowComplexityAttribute");
 
 		await That(appliedAttributes).IsEmpty()
 			.Because("the attributes are only meant for the analyzers");
@@ -81,7 +78,6 @@ public sealed class AttributesGeneratorTests
 		Compilation compilation = Generate("", LanguageVersion.Latest, "GUARDRAILS_EXCLUDE_ATTRIBUTES");
 
 		await That(compilation.GetTypeByMetadataName("Testably.Guardrails.AllowComplexityAttribute")).IsNull();
-		await That(compilation.GetTypeByMetadataName("Testably.Guardrails.ForbiddenDependencyAttribute")).IsNull();
 	}
 
 	private static Compilation Generate(string source, LanguageVersion languageVersion, params string[] symbols)

@@ -33,8 +33,7 @@ All rules are warnings by default. Change the severity and the limits in the `.e
 | [GRD1001](#grd1001) | Members with a high cognitive complexity | `max_cognitive_complexity` | 15 |
 | [GRD1003](#grd1003) | Control flow that is nested too deeply | `max_nesting_depth` | 4 |
 | [GRD2001](#grd2001) | Methods and constructors with too many parameters | `max_parameters` | 7 |
-| [GRD3001](#grd3001) | Dependencies on a forbidden namespace | `guardrails.forbidden_namespaces` | |
-| [GRD3002](#grd3002) | Members that must not be used | `guardrails.restricted_members` | |
+| [GRD3001](#grd3001) | Members that must not be used | `guardrails.restricted_members` | |
 | [GRD4001](#grd4001) | Suppressed warnings without a reason | | |
 | [GRD4002](#grd4002) | Exceptions that are ignored without a comment | | |
 | [GRD5001](#grd5001) | Text that depends on the current culture | | |
@@ -43,7 +42,7 @@ All rules are warnings by default. Change the severity and the limits in the `.e
 
 ### GRD0001
 
-A dependency rule for [GRD3001](#grd3001) can never report anything: `To` is missing, a namespace is written incorrectly, `From` has no value, or `To` includes all of `From`. The same applies to a member for [GRD3002](#grd3002) that is written incorrectly. The build reports it, but the editor does not while you type.
+A member for [GRD3001](#grd3001) is written incorrectly, so the rule can never report it. The build reports it, but the editor does not while you type.
 
 ### GRD1001
 
@@ -76,26 +75,6 @@ dotnet_diagnostic.GRD2001.max_parameters = 7
 ```
 
 ### GRD3001
-
-The code uses a namespace that an architecture rule forbids. The rule reports `using` directives, every type that is named in the code, and extension methods and static members that are used without the name of their type. When a `using` directive in the same file is already reported, it does not repeat it for these members. It does not report a type that is only inferred, like in `var order = repository.Load();`.
-
-Declare rules between namespaces with an attribute. Without `From`, the rule applies to the whole project:
-
-```csharp
-[assembly: ForbiddenDependency(From = "MyApp.Domain.*", To = "MyApp.Infrastructure.*", Reason = "The domain must not know the database")]
-```
-
-Or forbid namespaces for a folder in the `.editorconfig`:
-
-```ini
-[src/MyApp.Domain/**.cs]
-dotnet_diagnostic.GRD3001.severity = error
-guardrails.forbidden_namespaces = MyApp.Infrastructure.*, Microsoft.EntityFrameworkCore.*
-```
-
-A namespace that ends with `.*` includes itself and all namespaces below it, any other matches exactly. Code inside a forbidden namespace can always use it. [GRD0001](#grd0001) reports a rule that has no effect.
-
-### GRD3002
 
 The code uses a member that the project does not allow, for example because tests need to replace the clock. List the members with their full name in the `.editorconfig`, and allow them again where the replacement itself needs them:
 
@@ -159,12 +138,11 @@ The rule does not report a task when the same member checks its `IsCompleted` or
 
 ## Attributes
 
-The package adds two internal attributes in the namespace `Testably.Guardrails` to your project. The compiler does not write their usages into your assembly, so there is no reference at runtime.
+The package adds an internal attribute in the namespace `Testably.Guardrails` to your project. The compiler does not write its usages into your assembly, so there is no reference at runtime.
 
-- `[assembly: ForbiddenDependency(From = "...", To = "...", Reason = "...")]` declares an architecture rule.
 - `[AllowComplexity(Max = ..., Reason = "...")]` allows a higher complexity for a member or a type.
 
-When a project sees the attributes of another project through `InternalsVisibleTo`, the compiler reports the conflict as `CS0436`. Define the constant `GUARDRAILS_EXCLUDE_ATTRIBUTES` in the project that is named in `InternalsVisibleTo`, which then uses the attributes of the other project:
+When a project sees the attribute of another project through `InternalsVisibleTo`, the compiler reports the conflict as `CS0436`. Define the constant `GUARDRAILS_EXCLUDE_ATTRIBUTES` in the project that is named in `InternalsVisibleTo`, which then uses the attribute of the other project:
 
 ```xml
 <PropertyGroup>

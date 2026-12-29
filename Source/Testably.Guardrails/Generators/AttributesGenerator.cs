@@ -18,32 +18,6 @@ public sealed class AttributesGenerator : IIncrementalGenerator
 		namespace Testably.Guardrails
 		{
 			/// <summary>
-			///     Forbids code in the namespace <see cref="From" /> to depend on the namespace <see cref="To" />.
-			/// </summary>
-			/// <remarks>
-			///     A namespace that ends with <c>.*</c> includes all namespaces below it.
-			/// </remarks>
-			[global::System.Diagnostics.Conditional("GUARDRAILS_ANNOTATIONS")]
-			[global::System.AttributeUsage(global::System.AttributeTargets.Assembly, AllowMultiple = true)]
-			internal sealed class ForbiddenDependencyAttribute : global::System.Attribute
-			{
-				/// <summary>
-				///     The namespace of the restricted code. Without it, the rule applies to the whole project.
-				/// </summary>
-				public string From { get; set; }
-
-				/// <summary>
-				///     The namespace that must not be used.
-				/// </summary>
-				public string To { get; set; }
-
-				/// <summary>
-				///     The reason, which is part of the reported message.
-				/// </summary>
-				public string Reason { get; set; }
-			}
-
-			/// <summary>
 			///     Allows a higher cognitive complexity for a member, or for each member of a type.
 			/// </summary>
 			[global::System.Diagnostics.Conditional("GUARDRAILS_ANNOTATIONS")]
