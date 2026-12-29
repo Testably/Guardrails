@@ -39,6 +39,7 @@ All rules are warnings by default. Change the severity and the limits in the `.e
 | [GRD4002](#grd4002) | Exceptions that are ignored without a comment | | | |
 | [GRD4003](#grd4003) | `true`, `false` and `null` as arguments without a name | | | ✔ |
 | [GRD4004](#grd4004) | Overloads that are not next to each other | | | ✔ |
+| [GRD4005](#grd4005) | Keywords in XML comments without `langword` | | | ✔ |
 | [GRD5001](#grd5001) | Text that depends on the current culture | | | ✔ |
 | [GRD5002](#grd5002) | Methods and lambdas that are `async void` | | | ✔ |
 | [GRD5003](#grd5003) | Code that blocks until a task is completed | | | ✔ |
@@ -147,6 +148,17 @@ The rule does not report the only argument of a call, because the name of the me
 Other members separate an overload from the previous one with the same name, so it is easy to miss. The rule applies to methods and constructors within one part of a type. It only compares overloads with the same accessibility, and static ones only with static ones, because many layouts order the members like this.
 
 The code fix is not available when the members before contain a directive like `#if` or `#region`.
+
+### GRD4005
+
+An XML comment marks a keyword only as code, so tools cannot highlight or link it as a keyword:
+
+```csharp
+/// <returns>The name, or <c>null</c>.</returns>
+/// <returns>The name, or <see langword="null" />.</returns>
+```
+
+The rule applies to the reserved keywords of C#, `async` and `await`. It does not report other contextual keywords like `value`, because they are also common names. The compiler only reads XML comments when `GenerateDocumentationFile` is set, so without it the rule reports nothing in a build.
 
 ### GRD5001
 
