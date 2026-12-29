@@ -40,6 +40,16 @@ internal static class DiagnosticDescriptors
 		"In a sorted class, a test is easy to find and new tests do not all end up at the end.",
 		HelpLink + "grt1003");
 
+	public static readonly DiagnosticDescriptor UnsealedTestClass = new(
+		"GRT1004",
+		"Test class is not sealed",
+		"Seal the test class '{0}'",
+		StructureCategory,
+		DiagnosticSeverity.Warning,
+		isEnabledByDefault: true,
+		"A sealed class shows that no other test class inherits its tests.",
+		HelpLink + "grt1004");
+
 	public static readonly DiagnosticDescriptor InvalidConfiguration = new(
 		"GRT0001",
 		"Invalid configuration of a rule",
