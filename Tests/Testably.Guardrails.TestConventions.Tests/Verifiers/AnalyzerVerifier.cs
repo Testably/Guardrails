@@ -1,3 +1,4 @@
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Testing;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Testing;
@@ -13,7 +14,7 @@ public static class AnalyzerVerifier<TAnalyzer>
 	public static async Task VerifyAsync(string source, string? editorConfig = null,
 		params DiagnosticResult[] expected)
 	{
-		CSharpAnalyzerTest<TAnalyzer, DefaultVerifier> test = new()
+		Test test = new()
 		{
 			TestCode = TestSource.Create(source),
 			ReferenceAssemblies = ReferenceAssemblies.Net.Net90,
@@ -25,5 +26,14 @@ public static class AnalyzerVerifier<TAnalyzer>
 
 		test.ExpectedDiagnostics.AddRange(expected);
 		await test.RunAsync();
+	}
+
+	private sealed class Test : CSharpAnalyzerTest<TAnalyzer, DefaultVerifier>
+	{
+		/// <remarks>
+		///     The first one belongs to the rule itself, another one reports an invalid configuration.
+		/// </remarks>
+		protected override DiagnosticDescriptor GetDefaultDiagnostic(DiagnosticAnalyzer[] analyzers)
+			=> analyzers[0].SupportedDiagnostics[0];
 	}
 }

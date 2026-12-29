@@ -22,8 +22,33 @@ The rules apply to the tests of TUnit, xUnit, NUnit and MSTest, also when their 
 
 | Rule | Reports | Option | Default | Code fix |
 |------|---------|--------|---------|----------|
+| [GRT0001](#grt0001) | Configuration without effect | | | |
 | [GRT1001](#grt1001) | Test classes with a name that does not end in `Tests` | | | |
+| [GRT1002](#grt1002) | Tests with a name that does not match the pattern | `guardrails.test_name_pattern` | `[<Context>_]*Should<Outcome>` | |
+
+### GRT0001
+
+The pattern for [GRT1002](#grt1002) is invalid, so the rule reports nothing. The build reports it, but the editor does not while you type.
 
 ### GRT1001
 
 The name of a test class does not end in `Tests`. The suffix separates the test class from the type under test. This also matters for nested classes: a class named `Create` or `Setup` hides a type or namespace with the same name in its tests.
+
+### GRT1002
+
+The name of a test does not match the pattern. By default, it only has to end in `Should<Outcome>`. Set your own pattern in the `.editorconfig`, also with different ones for different folders:
+
+```ini
+[*.cs]
+guardrails.test_name_pattern = [<Member>_][With|Without<Arrangement>_][When<Condition>_]Should<Outcome>
+```
+
+| Syntax | Meaning |
+|--------|---------|
+| `Should`, `_` | exactly this text |
+| `<Outcome>` | letters and digits that start with an uppercase letter or a digit, up to the next `_`; the name is only for the reader |
+| `[...]` | optional |
+| `[...]*` | any number of times |
+| `With\|Without` | one of these words |
+
+An override is not reported, because its name is given.
