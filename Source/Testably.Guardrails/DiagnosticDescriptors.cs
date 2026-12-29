@@ -103,6 +103,16 @@ internal static class DiagnosticDescriptors
 		"The reader of a call cannot see what 'true', 'false' or 'null' stands for.",
 		HelpLink + "grd4003");
 
+	public static readonly DiagnosticDescriptor SeparatedOverload = new(
+		"GRD4004",
+		"Overload is separated from the others",
+		"Move this next to the other overloads of '{0}'",
+		MaintainabilityCategory,
+		DiagnosticSeverity.Warning,
+		isEnabledByDefault: true,
+		"It is easy to miss an overload that is not next to the others.",
+		HelpLink + "grd4004");
+
 	public static readonly DiagnosticDescriptor CultureDependentText = new(
 		"GRD5001",
 		"Text depends on the current culture",
