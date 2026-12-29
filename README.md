@@ -27,19 +27,20 @@ The command marks the package as a development dependency. When you add the refe
 
 All rules are warnings by default. Change the severity and the limits in the `.editorconfig`.
 
-| Rule | Reports | Option | Default |
-|------|---------|--------|---------|
-| [GRD0001](#grd0001) | Configuration without effect | | |
-| [GRD1001](#grd1001) | Members with a high cognitive complexity | `max_cognitive_complexity` | 15 |
-| [GRD1003](#grd1003) | Control flow that is nested too deeply | `max_nesting_depth` | 4 |
-| [GRD1004](#grd1004) | Conditional expressions that are nested in another one | | |
-| [GRD2001](#grd2001) | Methods and constructors with too many parameters | `max_parameters` | 7 |
-| [GRD3001](#grd3001) | Members that must not be used | `guardrails.restricted_members` | |
-| [GRD4001](#grd4001) | Suppressed warnings without a reason | | |
-| [GRD4002](#grd4002) | Exceptions that are ignored without a comment | | |
-| [GRD5001](#grd5001) | Text that depends on the current culture | | |
-| [GRD5002](#grd5002) | Methods and lambdas that are `async void` | | |
-| [GRD5003](#grd5003) | Code that blocks until a task is completed | | |
+| Rule | Reports | Option | Default | Code fix |
+|------|---------|--------|---------|----------|
+| [GRD0001](#grd0001) | Configuration without effect | | | |
+| [GRD1001](#grd1001) | Members with a high cognitive complexity | `max_cognitive_complexity` | 15 | |
+| [GRD1003](#grd1003) | Control flow that is nested too deeply | `max_nesting_depth` | 4 | |
+| [GRD1004](#grd1004) | Conditional expressions that are nested in another one | | | |
+| [GRD2001](#grd2001) | Methods and constructors with too many parameters | `max_parameters` | 7 | |
+| [GRD3001](#grd3001) | Members that must not be used | `guardrails.restricted_members` | | |
+| [GRD4001](#grd4001) | Suppressed warnings without a reason | | | |
+| [GRD4002](#grd4002) | Exceptions that are ignored without a comment | | | |
+| [GRD4003](#grd4003) | `true`, `false` and `null` as arguments without a name | | | ✔ |
+| [GRD5001](#grd5001) | Text that depends on the current culture | | | |
+| [GRD5002](#grd5002) | Methods and lambdas that are `async void` | | | |
+| [GRD5003](#grd5003) | Code that blocks until a task is completed | | | |
 
 ### GRD0001
 
@@ -125,6 +126,17 @@ catch (IOException)
 ```
 
 The rule also applies to specific exceptions like the `IOException` above. [CA1031](https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1031) reports code that catches general exceptions, whether or not it handles them.
+
+### GRD4003
+
+The argument of a call is `true`, `false` or `null`, so the reader cannot see what it stands for. Write the name of the parameter:
+
+```csharp
+Export(orders, true, null);
+Export(orders, includeHeader: true, culture: null);
+```
+
+The rule does not report the only argument of a call, because the name of the method usually explains it. It also ignores arguments of a generic parameter, like in `dictionary.Add(key, true)`, and calls in an expression tree, which does not support named arguments in every version of C#.
 
 ### GRD5001
 

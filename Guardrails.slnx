@@ -36,5 +36,6 @@
 	<Folder Name="/_/Tests/">
 		<File Path="Tests/Directory.Build.props" />
 	</Folder>
+	<Project Path="Source/Testably.Guardrails.CodeFixers/Testably.Guardrails.CodeFixers.csproj" />
 	<Project Path="Source/Testably.Guardrails/Testably.Guardrails.csproj" />
 </Solution>
