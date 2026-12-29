@@ -27,6 +27,7 @@ The rules apply to the tests of TUnit, xUnit, NUnit and MSTest, also when their 
 | [GRT1002](#grt1002) | Tests with a name that does not match the pattern | `guardrails.test_name_pattern` | `[<Context>_]*Should<Outcome>` | |
 | [GRT1003](#grt1003) | Tests that are not in alphabetical order | | | ✔ |
 | [GRT1004](#grt1004) | Test classes that could be sealed | | | ✔ |
+| [GRT2001](#grt2001) | Tests with a comment in their body | | | |
 
 ### GRT0001
 
@@ -66,3 +67,16 @@ Other members keep their place. A directive like `#if` or `#region` starts a new
 No other class derives from the test class, so it can be sealed. This shows that its tests only run once, and not again in a derived class.
 
 The rule does not report an abstract class, a class with virtual members and a class with a derived one in the same project.
+
+### GRT2001
+
+The body of a test contains a comment. Nobody sees it when the test fails, so write the reason into the assertion:
+
+```csharp
+// The cache still contains the old value
+await That(result).IsEqualTo(1);
+
+await That(result).IsEqualTo(1).Because("the cache still contains the old value");
+```
+
+Use empty lines instead of comments like `// Arrange`. The rule only reports the first comment of a test. It allows comments that explain a `#pragma warning disable` or an empty `catch`, and those for tools like `// ReSharper disable` or `// language=json`.
