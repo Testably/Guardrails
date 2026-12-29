@@ -41,6 +41,7 @@ All rules are warnings by default. Change the severity and the limits in the `.e
 | [GRD5001](#grd5001) | Text that depends on the current culture | | | |
 | [GRD5002](#grd5002) | Methods and lambdas that are `async void` | | | |
 | [GRD5003](#grd5003) | Code that blocks until a task is completed | | | |
+| [GRD5004](#grd5004) | Calls that do not pass on an available cancellation token | | | ✔ |
 
 ### GRD0001
 
@@ -160,6 +161,20 @@ Event handlers, overrides and interface implementations are not reported, becaus
 `Result`, `Wait()` or `GetAwaiter().GetResult()` blocks the thread until a task is completed, which can cause a deadlock. Use `await` instead.
 
 The rule does not report a task when the same member checks its `IsCompleted` or `IsCompletedSuccessfully` before, or when it is the parameter of a `ContinueWith`. Turn on [CA1849](https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1849) as well: it reports most blocking calls in methods that return a task, so this rule only reports there what CA1849 misses, for example a `ValueTask`.
+
+### GRD5004
+
+A call leaves out the cancellation token, although the called method or one of its overloads takes one and the code has one available. The call then continues after a cancellation.
+
+```csharp
+public async Task Handle(RequestContext context)
+{
+    await repository.Load(1); // continues when the request is aborted
+    await repository.Load(1, context.CancellationToken);
+}
+```
+
+The rule suggests the first token it finds: a parameter or variable of the function, a member of a parameter, or a field or property of the type. Pass `CancellationToken.None` when the call must not be canceled. The rule also reports everything that [CA2016](https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2016) does, so turn that one off to avoid duplicates.
 
 ## Attributes
 

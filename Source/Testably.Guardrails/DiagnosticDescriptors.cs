@@ -132,4 +132,14 @@ internal static class DiagnosticDescriptors
 		isEnabledByDefault: true,
 		"Blocking on async code can cause a deadlock and occupies a thread. Use await instead.",
 		HelpLink + "grd5003");
+
+	public static readonly DiagnosticDescriptor CancellationTokenNotPassed = new(
+		"GRD5004",
+		"Cancellation token not passed on",
+		"Pass '{0}' to '{1}'",
+		ReliabilityCategory,
+		DiagnosticSeverity.Warning,
+		isEnabledByDefault: true,
+		"Without the cancellation token, the call continues although nobody needs its result any more.",
+		HelpLink + "grd5004");
 }
