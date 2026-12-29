@@ -26,6 +26,7 @@ The rules apply to the tests of TUnit, xUnit, NUnit and MSTest, also when their 
 | [GRT1001](#grt1001) | Test classes with a name that does not end in `Tests` | | | |
 | [GRT1002](#grt1002) | Tests with a name that does not match the pattern | `guardrails.test_name_pattern` | `[<Context>_]*Should<Outcome>` | |
 | [GRT1003](#grt1003) | Tests that are not in alphabetical order | | | ✔ |
+| [GRT1004](#grt1004) | Test classes that could be sealed | | | ✔ |
 
 ### GRT0001
 
@@ -59,3 +60,9 @@ An override is not reported, because its name is given.
 The tests of a class are not in alphabetical order. The underscore separates words, so `WhenA_ShouldFail` is before `WhenAb_ShouldFail`, and the case does not matter. The rule only reports the first test of a class, because the code fix sorts all of them.
 
 Other members keep their place. A directive like `#if` or `#region` starts a new group that is sorted on its own.
+
+### GRT1004
+
+No other class derives from the test class, so it can be sealed. This shows that its tests only run once, and not again in a derived class.
+
+The rule does not report an abstract class, a class with virtual members and a class with a derived one in the same project.
