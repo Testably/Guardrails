@@ -38,17 +38,15 @@
 		<PackageReference Include="Meziantou.Analyzer" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive"/>
 	</ItemGroup>
 
+	<PropertyGroup>
+		<!-- A package without a readme next to its project uses the one of the repository. -->
+		<ReadmePath>$(MSBuildProjectDirectory)/README.md</ReadmePath>
+		<ReadmePath Condition="!Exists('$(ReadmePath)')">$(MSBuildThisFileDirectory)../Artifacts/README.md</ReadmePath>
+		<ReadmePath Condition="!Exists('$(ReadmePath)')">$(MSBuildThisFileDirectory)../README.md</ReadmePath>
+	</PropertyGroup>
+
 	<ItemGroup>
-		<None Include="$(MSBuildThisFileDirectory)../Artifacts/README.md"
-			  Condition="Exists('$(MSBuildThisFileDirectory)../Artifacts/README.md')"
-			  Pack="true"
-			  PackagePath="/Docs/"
-			  Link="Docs\README.md"/>
-		<None Include="$(MSBuildThisFileDirectory)../README.md"
-			  Condition="!Exists('$(MSBuildThisFileDirectory)../Artifacts/README.md')"
-			  Pack="true"
-			  PackagePath="/Docs/"
-			  Link="Docs\README.md"/>
+		<None Include="$(ReadmePath)" Pack="true" PackagePath="/Docs/" Link="Docs\README.md"/>
 	</ItemGroup>
 
 	<PropertyGroup>

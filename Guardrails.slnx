@@ -6,6 +6,7 @@
 	</Folder>
 	<Folder Name="/Tests/">
 		<Project Path="Tests/Testably.Guardrails.Tests/Testably.Guardrails.Tests.csproj" />
+		<Project Path="Tests/Testably.Guardrails.TestConventions.Tests/Testably.Guardrails.TestConventions.Tests.csproj" />
 	</Folder>
 	<Folder Name="/_/">
 		<File Path=".editorconfig" />
@@ -37,5 +38,6 @@
 		<File Path="Tests/Directory.Build.props" />
 	</Folder>
 	<Project Path="Source/Testably.Guardrails.CodeFixers/Testably.Guardrails.CodeFixers.csproj" />
+	<Project Path="Source/Testably.Guardrails.TestConventions/Testably.Guardrails.TestConventions.csproj" />
 	<Project Path="Source/Testably.Guardrails/Testably.Guardrails.csproj" />
 </Solution>
