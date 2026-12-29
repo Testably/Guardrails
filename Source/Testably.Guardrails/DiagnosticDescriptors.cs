@@ -8,6 +8,7 @@ internal static class DiagnosticDescriptors
 	private const string ComplexityCategory = "Complexity";
 	private const string ConfigurationCategory = "Configuration";
 	private const string DesignCategory = "Design";
+	private const string MaintainabilityCategory = "Maintainability";
 	private const string ReliabilityCategory = "Reliability";
 	private const string HelpLink = "https://github.com/Testably/Guardrails#";
 
@@ -61,6 +62,16 @@ internal static class DiagnosticDescriptors
 		isEnabledByDefault: true,
 		"The architecture rules of the project do not allow this dependency between namespaces.",
 		HelpLink + "grd3001");
+
+	public static readonly DiagnosticDescriptor SuppressionWithoutReason = new(
+		"GRD4001",
+		"Suppression without a reason",
+		"Explain why {0} is suppressed",
+		MaintainabilityCategory,
+		DiagnosticSeverity.Warning,
+		isEnabledByDefault: true,
+		"Without a reason, nobody knows later whether the suppression is still needed.",
+		HelpLink + "grd4001");
 
 	public static readonly DiagnosticDescriptor CultureDependentText = new(
 		"GRD5001",

@@ -34,6 +34,7 @@ All rules are warnings by default. Change the severity and the limits in the `.e
 | [GRD1003](#grd1003) | Control flow that is nested too deeply | `max_nesting_depth` | 4 |
 | [GRD2001](#grd2001) | Methods and constructors with too many parameters | `max_parameters` | 7 |
 | [GRD3001](#grd3001) | Dependencies on a forbidden namespace | `guardrails.forbidden_namespaces` | |
+| [GRD4001](#grd4001) | Suppressed warnings without a reason | | |
 | [GRD5001](#grd5001) | Text that depends on the current culture | | |
 
 ### GRD0001
@@ -89,6 +90,18 @@ guardrails.forbidden_namespaces = MyApp.Infrastructure.*, Microsoft.EntityFramew
 ```
 
 A namespace that ends with `.*` includes itself and all namespaces below it, any other matches exactly. Code inside a forbidden namespace can always use it. [GRD0001](#grd0001) reports a rule that has no effect.
+
+### GRD4001
+
+A warning is suppressed without an explanation. Write the reason of a `#pragma warning disable` as a comment behind it or directly above, and that of a `[SuppressMessage]` or `[UnconditionalSuppressMessage]` into its `Justification`.
+
+```csharp
+#pragma warning disable CA1031 // A faulty plugin must not stop the application
+
+[SuppressMessage("Performance", "CA1822", Justification = "Called through reflection")]
+```
+
+The rule does not see warnings that are turned off in the `.editorconfig` or with `NoWarn`.
 
 ### GRD5001
 
