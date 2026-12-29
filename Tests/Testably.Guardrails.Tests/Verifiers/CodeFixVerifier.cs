@@ -25,8 +25,8 @@ public static class CodeFixVerifier<TAnalyzer, TCodeFix>
 	{
 		Test test = new()
 		{
-			TestCode = source,
-			FixedCode = fixedSource,
+			TestCode = source.ReplaceLineEndings(),
+			FixedCode = fixedSource.ReplaceLineEndings(),
 			ReferenceAssemblies = referenceAssemblies ?? ReferenceAssemblies.Net.Net90,
 		};
 		await test.RunAsync();
