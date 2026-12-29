@@ -28,6 +28,7 @@ The rules apply to the tests of TUnit, xUnit, NUnit and MSTest, also when their 
 | [GRT1003](#grt1003) | Tests that are not in alphabetical order | | | ✔ |
 | [GRT1004](#grt1004) | Test classes that could be sealed | | | ✔ |
 | [GRT2001](#grt2001) | Tests with a comment in their body | | | |
+| [GRT2002](#grt2002) | Tests without an empty line before the first assertion | | | ✔ |
 
 ### GRT0001
 
@@ -80,3 +81,9 @@ await That(result).IsEqualTo(1).Because("the cache still contains the old value"
 ```
 
 Use empty lines instead of comments like `// Arrange`. The rule only reports the first comment of a test. It allows comments that explain a `#pragma warning disable` or an empty `catch`, and those for tools like `// ReSharper disable` or `// language=json`.
+
+### GRT2002
+
+The first assertion of a test directly follows other code. An empty line shows where the assertions start.
+
+The rule knows the assertions of aweXpect (`Expect.That`), all classes with a name that ends in `Assert`, and the extension method `Should()`. It does not report an assertion that is the first statement, is nested in another statement like `if`, or follows a directive.
