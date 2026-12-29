@@ -25,6 +25,7 @@ The rules apply to the tests of TUnit, xUnit, NUnit and MSTest, also when their 
 | [GRT0001](#grt0001) | Configuration without effect | | | |
 | [GRT1001](#grt1001) | Test classes with a name that does not end in `Tests` | | | |
 | [GRT1002](#grt1002) | Tests with a name that does not match the pattern | `guardrails.test_name_pattern` | `[<Context>_]*Should<Outcome>` | |
+| [GRT1003](#grt1003) | Tests that are not in alphabetical order | | | ✔ |
 
 ### GRT0001
 
@@ -52,3 +53,9 @@ guardrails.test_name_pattern = [<Member>_][With|Without<Arrangement>_][When<Cond
 | `With\|Without` | one of these words |
 
 An override is not reported, because its name is given.
+
+### GRT1003
+
+The tests of a class are not in alphabetical order. The underscore separates words, so `WhenA_ShouldFail` is before `WhenAb_ShouldFail`, and the case does not matter. The rule only reports the first test of a class, because the code fix sorts all of them.
+
+Other members keep their place. A directive like `#if` or `#region` starts a new group that is sorted on its own.
