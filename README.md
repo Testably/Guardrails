@@ -32,6 +32,7 @@ All rules are warnings by default. Change the severity and the limits in the `.e
 | [GRD0001](#grd0001) | Configuration without effect | | |
 | [GRD1001](#grd1001) | Members with a high cognitive complexity | `max_cognitive_complexity` | 15 |
 | [GRD1003](#grd1003) | Control flow that is nested too deeply | `max_nesting_depth` | 4 |
+| [GRD1004](#grd1004) | Conditional expressions that are nested in another one | | |
 | [GRD2001](#grd2001) | Methods and constructors with too many parameters | `max_parameters` | 7 |
 | [GRD3001](#grd3001) | Members that must not be used | `guardrails.restricted_members` | |
 | [GRD4001](#grd4001) | Suppressed warnings without a reason | | |
@@ -64,6 +65,10 @@ An `if`, `switch`, `try` or loop is nested too deeply. Return early with guard c
 [*.cs]
 dotnet_diagnostic.GRD1003.max_nesting_depth = 4
 ```
+
+### GRD1004
+
+A conditional expression (`a ? b : c`) is nested in another one. Use `if` statements or a `switch`, or extract a method. The rule also reports a chain like `a ? 1 : b ? 2 : 3`, but only once, no matter how long it is. A conditional expression in a lambda is not nested in the one around the lambda.
 
 ### GRD2001
 

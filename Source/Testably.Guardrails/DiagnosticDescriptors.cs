@@ -43,6 +43,16 @@ internal static class DiagnosticDescriptors
 		"Deeply nested code is hard to follow. Return early with guard clauses or extract methods.",
 		HelpLink + "grd1003");
 
+	public static readonly DiagnosticDescriptor NestedConditional = new(
+		"GRD1004",
+		"Nested conditional expression",
+		"Replace the nested conditional expression with 'if' statements or a 'switch'",
+		ComplexityCategory,
+		DiagnosticSeverity.Warning,
+		isEnabledByDefault: true,
+		"It is hard to see which condition a value of a nested conditional expression belongs to.",
+		HelpLink + "grd1004");
+
 	public static readonly DiagnosticDescriptor TooManyParameters = new(
 		"GRD2001",
 		"Too many parameters",
