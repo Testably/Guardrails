@@ -1,12 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
 	<ItemGroup>
+		<ProjectReference Include="..\..\Source\Testably.Guardrails.CodeFixers\Testably.Guardrails.CodeFixers.csproj"/>
 		<ProjectReference Include="..\..\Source\Testably.Guardrails\Testably.Guardrails.csproj"/>
 	</ItemGroup>
 
 	<ItemGroup>
 		<PackageReference Include="Microsoft.CodeAnalysis"/>
 		<PackageReference Include="Microsoft.CodeAnalysis.CSharp.Analyzer.Testing"/>
+		<PackageReference Include="Microsoft.CodeAnalysis.CSharp.CodeFix.Testing"/>
 		<PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces"/>
 	</ItemGroup>
 

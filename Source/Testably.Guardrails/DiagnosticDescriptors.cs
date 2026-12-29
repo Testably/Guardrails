@@ -93,6 +93,16 @@ internal static class DiagnosticDescriptors
 		"An empty catch hides errors, so that the cause of a problem is hard to find.",
 		HelpLink + "grd4002");
 
+	public static readonly DiagnosticDescriptor UnnamedLiteral = new(
+		"GRD4003",
+		"Unnamed literal argument",
+		"Write '{0}: {1}' to show what the argument means",
+		MaintainabilityCategory,
+		DiagnosticSeverity.Warning,
+		isEnabledByDefault: true,
+		"The reader of a call cannot see what 'true', 'false' or 'null' stands for.",
+		HelpLink + "grd4003");
+
 	public static readonly DiagnosticDescriptor CultureDependentText = new(
 		"GRD5001",
 		"Text depends on the current culture",
