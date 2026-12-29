@@ -8,6 +8,7 @@ internal static class DiagnosticDescriptors
 	private const string ComplexityCategory = "Complexity";
 	private const string ConfigurationCategory = "Configuration";
 	private const string DesignCategory = "Design";
+	private const string ReliabilityCategory = "Reliability";
 	private const string HelpLink = "https://github.com/Testably/Guardrails#";
 
 	public static readonly DiagnosticDescriptor InvalidConfiguration = new(
@@ -60,4 +61,14 @@ internal static class DiagnosticDescriptors
 		isEnabledByDefault: true,
 		"The architecture rules of the project do not allow this dependency between namespaces.",
 		HelpLink + "grd3001");
+
+	public static readonly DiagnosticDescriptor CultureDependentText = new(
+		"GRD5001",
+		"Text depends on the current culture",
+		"The text of this '{0}' depends on the current culture",
+		ReliabilityCategory,
+		DiagnosticSeverity.Warning,
+		isEnabledByDefault: true,
+		"The same code creates different text on another machine. Format the value with an explicit culture.",
+		HelpLink + "grd5001");
 }

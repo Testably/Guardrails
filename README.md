@@ -34,6 +34,7 @@ All rules are warnings by default. Change the severity and the limits in the `.e
 | [GRD1003](#grd1003) | Control flow that is nested too deeply | `max_nesting_depth` | 4 |
 | [GRD2001](#grd2001) | Methods and constructors with too many parameters | `max_parameters` | 7 |
 | [GRD3001](#grd3001) | Dependencies on a forbidden namespace | `guardrails.forbidden_namespaces` | |
+| [GRD5001](#grd5001) | Text that depends on the current culture | | |
 
 ### GRD0001
 
@@ -88,6 +89,17 @@ guardrails.forbidden_namespaces = MyApp.Infrastructure.*, Microsoft.EntityFramew
 ```
 
 A namespace that ends with `.*` includes itself and all namespaces below it, any other matches exactly. Code inside a forbidden namespace can always use it. [GRD0001](#grd0001) reports a rule that has no effect.
+
+### GRD5001
+
+An interpolated string or a concatenation formats a number or a date with the current culture, so the same code creates different text on another machine. Integers are included, because the culture decides about the negative sign.
+
+```csharp
+string text = $"{price} EUR"; // "1.5 EUR" or "1,5 EUR"
+string text = string.Create(CultureInfo.InvariantCulture, $"{price} EUR"); // always "1.5 EUR"
+```
+
+Use `FormattableString.Invariant($"...")` before .NET 6, or `CultureInfo.CurrentCulture` for text that is meant for the user. Formats that are the same in every culture, like `{date:O}` or `{number:X}`, are not reported, and neither are integers that cannot be negative, like `list.Count`. Combine the rule with [CA1305](https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1305), which reports method calls like `price.ToString()`.
 
 ## Attributes
 

@@ -7,3 +7,4 @@
  GRD1003 | Complexity    | Warning  | Control flow is nested too deeply
  GRD2001 | Design        | Warning  | Too many parameters
  GRD3001 | Architecture  | Warning  | Forbidden dependency
+ GRD5001 | Reliability   | Warning  | Text depends on the current culture
