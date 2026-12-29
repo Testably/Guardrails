@@ -29,6 +29,7 @@ The rules apply to the tests of TUnit, xUnit, NUnit and MSTest, also when their 
 | [GRT1004](#grt1004) | Test classes that could be sealed | | | ✔ |
 | [GRT2001](#grt2001) | Tests with a comment in their body | | | |
 | [GRT2002](#grt2002) | Tests without an empty line before the first assertion | | | ✔ |
+| [GRT3001](#grt3001) | Tests that use `Task.Delay` or `Thread.Sleep` | | | |
 
 ### GRT0001
 
@@ -87,3 +88,9 @@ Use empty lines instead of comments like `// Arrange`. The rule only reports the
 The first assertion of a test directly follows other code. An empty line shows where the assertions start.
 
 The rule knows the assertions of aweXpect (`Expect.That`), all classes with a name that ends in `Assert`, and the extension method `Should()`. It does not report an assertion that is the first statement, is nested in another statement like `if`, or follows a directive.
+
+### GRT3001
+
+A test waits with `Task.Delay` or `Thread.Sleep`. This makes it slow, and it still fails when the delay is too short on a busy build server. Wait for the event itself, or use a virtual clock like the `MockTimeSystem` of [Testably.Abstractions](https://github.com/Testably/Testably.Abstractions).
+
+The rule does not report an infinite delay, which only ends with a cancellation, and a call that passes a `TimeProvider`. It does not see delays in helper methods.

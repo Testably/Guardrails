@@ -6,6 +6,7 @@ internal static class DiagnosticDescriptors
 {
 	private const string ConfigurationCategory = "Configuration";
 	private const string ReadabilityCategory = "Readability";
+	private const string ReliabilityCategory = "Reliability";
 	private const string StructureCategory = "Structure";
 
 	private const string HelpLink =
@@ -70,6 +71,16 @@ internal static class DiagnosticDescriptors
 		isEnabledByDefault: true,
 		"An empty line shows where the assertions of a test start.",
 		HelpLink + "grt2002");
+
+	public static readonly DiagnosticDescriptor DelayInTest = new(
+		"GRT3001",
+		"Test waits for real time",
+		"'{0}' lets the test '{1}' wait for real time",
+		ReliabilityCategory,
+		DiagnosticSeverity.Warning,
+		isEnabledByDefault: true,
+		"A real delay makes a test slow, and it can still be too short on a busy build server.",
+		HelpLink + "grt3001");
 
 	public static readonly DiagnosticDescriptor InvalidConfiguration = new(
 		"GRT0001",
