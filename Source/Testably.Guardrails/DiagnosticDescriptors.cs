@@ -113,6 +113,16 @@ internal static class DiagnosticDescriptors
 		"It is easy to miss an overload that is not next to the others.",
 		HelpLink + "grd4004");
 
+	public static readonly DiagnosticDescriptor KeywordInComment = new(
+		"GRD4005",
+		"Keyword in an XML comment is not marked as one",
+		"Use '<see langword=\"{0}\" />' for the keyword",
+		MaintainabilityCategory,
+		DiagnosticSeverity.Warning,
+		isEnabledByDefault: true,
+		"Tools can only highlight and link a keyword that is marked with 'langword'.",
+		HelpLink + "grd4005");
+
 	public static readonly DiagnosticDescriptor CultureDependentText = new(
 		"GRD5001",
 		"Text depends on the current culture",
