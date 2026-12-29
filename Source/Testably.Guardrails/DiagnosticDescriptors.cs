@@ -53,25 +53,15 @@ internal static class DiagnosticDescriptors
 		"A long parameter list is hard to call correctly. Group related parameters into a type.",
 		HelpLink + "grd2001");
 
-	public static readonly DiagnosticDescriptor ForbiddenDependency = new(
-		"GRD3001",
-		"Forbidden dependency",
-		"'{0}' must not depend on '{1}'{2}",
-		ArchitectureCategory,
-		DiagnosticSeverity.Warning,
-		isEnabledByDefault: true,
-		"The architecture rules of the project do not allow this dependency between namespaces.",
-		HelpLink + "grd3001");
-
 	public static readonly DiagnosticDescriptor RestrictedMember = new(
-		"GRD3002",
+		"GRD3001",
 		"Restricted member",
 		"'{0}' must not be used here",
 		ArchitectureCategory,
 		DiagnosticSeverity.Warning,
 		isEnabledByDefault: true,
 		"The architecture rules of the project do not allow this member, usually because there is a replacement for it.",
-		HelpLink + "grd3002");
+		HelpLink + "grd3001");
 
 	public static readonly DiagnosticDescriptor SuppressionWithoutReason = new(
 		"GRD4001",

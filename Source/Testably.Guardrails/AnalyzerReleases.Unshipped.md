@@ -6,8 +6,7 @@
  GRD1001 | Complexity      | Warning  | Cognitive complexity is too high
  GRD1003 | Complexity      | Warning  | Control flow is nested too deeply
  GRD2001 | Design          | Warning  | Too many parameters
- GRD3001 | Architecture    | Warning  | Forbidden dependency
- GRD3002 | Architecture    | Warning  | Restricted member
+ GRD3001 | Architecture    | Warning  | Restricted member
  GRD4001 | Maintainability | Warning  | Suppression without a reason
  GRD4002 | Maintainability | Warning  | Empty catch without a comment
  GRD5001 | Reliability     | Warning  | Text depends on the current culture
