@@ -34,12 +34,13 @@ All rules are warnings by default. Change the severity and the limits in the `.e
 | [GRD1003](#grd1003) | Control flow that is nested too deeply | `max_nesting_depth` | 4 |
 | [GRD2001](#grd2001) | Methods and constructors with too many parameters | `max_parameters` | 7 |
 | [GRD3001](#grd3001) | Dependencies on a forbidden namespace | `guardrails.forbidden_namespaces` | |
+| [GRD3002](#grd3002) | Members that must not be used | `guardrails.restricted_members` | |
 | [GRD4001](#grd4001) | Suppressed warnings without a reason | | |
 | [GRD5001](#grd5001) | Text that depends on the current culture | | |
 
 ### GRD0001
 
-A dependency rule for [GRD3001](#grd3001) can never report anything: `To` is missing, a namespace is written incorrectly, `From` has no value, or `To` includes all of `From`. The build reports it, but the editor does not while you type.
+A dependency rule for [GRD3001](#grd3001) can never report anything: `To` is missing, a namespace is written incorrectly, `From` has no value, or `To` includes all of `From`. The same applies to a member for [GRD3002](#grd3002) that is written incorrectly. The build reports it, but the editor does not while you type.
 
 ### GRD1001
 
@@ -90,6 +91,20 @@ guardrails.forbidden_namespaces = MyApp.Infrastructure.*, Microsoft.EntityFramew
 ```
 
 A namespace that ends with `.*` includes itself and all namespaces below it, any other matches exactly. Code inside a forbidden namespace can always use it. [GRD0001](#grd0001) reports a rule that has no effect.
+
+### GRD3002
+
+The code uses a member that the project does not allow, for example because tests need to replace the clock. List the members with their full name in the `.editorconfig`, and allow them again where the replacement itself needs them:
+
+```ini
+[*.cs]
+guardrails.restricted_members = System.DateTime.Now, System.DateTime.UtcNow, System.Threading.Thread.Sleep
+
+[src/MyApp/SystemClock.cs]
+guardrails.restricted_members =
+```
+
+A method includes all its overloads. Write a generic type without its type parameters: `System.Threading.Tasks.Task.ConfigureAwait` includes the method of `Task<TResult>`. The rule reports methods, properties, fields and events, but not constructors, and it does not report a `nameof`. It cannot tell you when a member does not exist, because the project may not reference its type.
 
 ### GRD4001
 

@@ -15,7 +15,7 @@ internal static class DiagnosticDescriptors
 	public static readonly DiagnosticDescriptor InvalidConfiguration = new(
 		"GRD0001",
 		"Invalid configuration of a rule",
-		"The dependency rule has no effect: {0}",
+		"The rule has no effect: {0}",
 		ConfigurationCategory,
 		DiagnosticSeverity.Warning,
 		isEnabledByDefault: true,
@@ -62,6 +62,16 @@ internal static class DiagnosticDescriptors
 		isEnabledByDefault: true,
 		"The architecture rules of the project do not allow this dependency between namespaces.",
 		HelpLink + "grd3001");
+
+	public static readonly DiagnosticDescriptor RestrictedMember = new(
+		"GRD3002",
+		"Restricted member",
+		"'{0}' must not be used here",
+		ArchitectureCategory,
+		DiagnosticSeverity.Warning,
+		isEnabledByDefault: true,
+		"The architecture rules of the project do not allow this member, usually because there is a replacement for it.",
+		HelpLink + "grd3002");
 
 	public static readonly DiagnosticDescriptor SuppressionWithoutReason = new(
 		"GRD4001",

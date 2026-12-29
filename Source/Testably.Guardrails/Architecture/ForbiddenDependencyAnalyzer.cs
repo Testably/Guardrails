@@ -50,8 +50,7 @@ public sealed class ForbiddenDependencyAnalyzer : DiagnosticAnalyzer
 		}
 
 		IEnumerable<string> invalidPatterns = context.Compilation.SyntaxTrees
-			.SelectMany(tree => GetForbiddenNamespaces(
-				context.Options.AnalyzerConfigOptionsProvider.GetOptions(tree)))
+			.SelectMany(tree => context.Options.GetList(tree, ForbiddenNamespacesKey))
 			.Distinct(StringComparer.Ordinal)
 			.Where(pattern => pattern is "*" || NamespacePattern.TryParse(pattern) is null);
 		foreach (string pattern in invalidPatterns)
@@ -107,19 +106,12 @@ public sealed class ForbiddenDependencyAnalyzer : DiagnosticAnalyzer
 	private static string GetInvalidPatternProblem(string name, string pattern)
 		=> $"'{pattern}' in '{name}' is no namespace, which can only end with '.*' as wildcard";
 
-	private static IEnumerable<string> GetForbiddenNamespaces(AnalyzerConfigOptions options)
-		=> options.TryGetValue(ForbiddenNamespacesKey, out string? value)
-			? value.Split(',')
-				.Select(pattern => pattern.Trim())
-				.Where(pattern => pattern.Length > 0)
-			: [];
-
 	private static void AnalyzeFile(SemanticModelAnalysisContext context,
 		ImmutableArray<DependencyRule> assemblyRules)
 	{
 		SyntaxTree tree = context.SemanticModel.SyntaxTree;
 		ImmutableArray<DependencyRule> rules = assemblyRules.AddRange(
-			GetForbiddenNamespaces(context.Options.AnalyzerConfigOptionsProvider.GetOptions(tree))
+			context.Options.GetList(tree, ForbiddenNamespacesKey)
 				.Select(NamespacePattern.TryParse)
 				.OfType<NamespacePattern>()
 				.Select(pattern => new DependencyRule(NamespacePattern.Any, pattern, reason: null)));
