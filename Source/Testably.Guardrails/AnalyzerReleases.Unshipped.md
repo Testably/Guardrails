@@ -11,6 +11,7 @@
  GRD4001 | Maintainability | Warning  | Suppression without a reason
  GRD4002 | Maintainability | Warning  | Empty catch without a comment
  GRD4003 | Maintainability | Warning  | Unnamed literal argument
+ GRD4004 | Maintainability | Warning  | Overload is separated from the others
  GRD5001 | Reliability     | Warning  | Text depends on the current culture
  GRD5002 | Reliability     | Warning  | Async void
  GRD5003 | Reliability     | Warning  | Blocking on async code
