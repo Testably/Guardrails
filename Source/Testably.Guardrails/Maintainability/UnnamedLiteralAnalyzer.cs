@@ -53,7 +53,7 @@ public sealed class UnnamedLiteralAnalyzer : DiagnosticAnalyzer
 	}
 
 	/// <remarks>
-	///     For an argument like <c>null!</c>, the operation only refers to the <c>null</c>.
+	///     For an argument like <c>null!</c>, the operation only refers to the <see langword="null" />.
 	/// </remarks>
 	private static ArgumentSyntax? GetArgument(SyntaxNode syntax)
 		=> syntax switch
