@@ -5,6 +5,7 @@ namespace Testably.Guardrails.TestConventions;
 internal static class DiagnosticDescriptors
 {
 	private const string ConfigurationCategory = "Configuration";
+	private const string ReadabilityCategory = "Readability";
 	private const string StructureCategory = "Structure";
 
 	private const string HelpLink =
@@ -49,6 +50,16 @@ internal static class DiagnosticDescriptors
 		isEnabledByDefault: true,
 		"A sealed class shows that no other test class inherits its tests.",
 		HelpLink + "grt1004");
+
+	public static readonly DiagnosticDescriptor CommentInTest = new(
+		"GRT2001",
+		"Comment in a test",
+		"Move this comment in the test '{0}' into its name or the reason of an assertion",
+		ReadabilityCategory,
+		DiagnosticSeverity.Warning,
+		isEnabledByDefault: true,
+		"A failed test shows its name and the reason of the assertion, but not a comment.",
+		HelpLink + "grt2001");
 
 	public static readonly DiagnosticDescriptor InvalidConfiguration = new(
 		"GRT0001",
