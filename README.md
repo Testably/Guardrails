@@ -70,6 +70,14 @@ dotnet_diagnostic.GRD1003.max_nesting_depth = 4
 
 A conditional expression (`a ? b : c`) is nested in another one. Use `if` statements or a `switch`, or extract a method. The rule also reports a chain like `a ? 1 : b ? 2 : 3`, but only once, no matter how long it is. A conditional expression in a lambda is not nested in the one around the lambda.
 
+A chain is allowed when each condition starts a new line together with its value, because it then reads like a table:
+
+```csharp
+string size = count < 10 ? "small"
+    : count < 100 ? "medium"
+    : "large";
+```
+
 ### GRD2001
 
 A method or constructor has too many parameters. Group related parameters into a type. Positional records are not reported, because they are such a type. Overrides, interface implementations and `extern` or `[LibraryImport]` methods are not reported, because their signature is given.
