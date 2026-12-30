@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Linq;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
 using Testably.Guardrails.TestConventions.Helpers;
@@ -31,7 +32,8 @@ public sealed class DelayInTestAnalyzer : DiagnosticAnalyzer
 		IInvocationOperation invocation = (IInvocationOperation)context.Operation;
 		if (IsDelay(invocation.TargetMethod) &&
 		    !invocation.Arguments.Any(argument => IsVirtualClock(argument) || IsInfinite(argument.Value)) &&
-		    context.ContainingSymbol is IMethodSymbol method && method.IsTest())
+		    context.ContainingSymbol is IMethodSymbol method && method.IsTest() &&
+		    !IsTimeLimit(invocation))
 		{
 			context.ReportDiagnostic(Diagnostic.Create(DiagnosticDescriptors.DelayInTest,
 				invocation.Syntax.GetLocation(),
@@ -48,6 +50,21 @@ public sealed class DelayInTestAnalyzer : DiagnosticAnalyzer
 				=> method.ContainingNamespace.ToDisplayString() is "System.Threading",
 			_ => false,
 		};
+
+	/// <remarks>
+	///     In <c>Task.WhenAny(task, Task.Delay(1000))</c>, the test only waits for the delay when it fails.
+	/// </remarks>
+	private static bool IsTimeLimit(IInvocationOperation delay)
+		=> delay.Syntax.Parent is ArgumentSyntax
+		   {
+			   Parent: ArgumentListSyntax { Parent: InvocationExpressionSyntax whenAny, } arguments,
+		   } &&
+		   GetMethod(delay.SemanticModel!, whenAny) is { Name: "WhenAny", ContainingType.Name: "Task", } &&
+		   arguments.Arguments.Any(argument => GetMethod(delay.SemanticModel!, argument.Expression) is not { } method ||
+		                                       !IsDelay(method));
+
+	private static IMethodSymbol? GetMethod(SemanticModel model, ExpressionSyntax expression)
+		=> model.GetSymbolInfo(expression).Symbol as IMethodSymbol;
 
 	private static bool IsVirtualClock(IArgumentOperation argument)
 		=> argument.Parameter?.Type.Name is "TimeProvider";
