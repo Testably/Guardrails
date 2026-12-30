@@ -8,7 +8,7 @@ public sealed class NestedConditionalCodeFixProviderTests
 {
 	[Test]
 	[Arguments("a ? 1 : [|b ? 2 : 3|]")]
-	[Arguments("a\n\t\t\t? 1\n\t\t\t: [|b\n\t\t\t\t? 2\n\t\t\t\t: 3|]")]
+	[Arguments("a\n\t\t\t? 1 : [|b\n\t\t\t\t? 2 : 3|]")]
 	public async Task WhenChain_ShouldWriteOneConditionPerLine(string expression)
 		=> await Fix($"\t\treturn {expression};", "\t\treturn a ? 1\n\t\t\t: b ? 2\n\t\t\t: 3;");
 

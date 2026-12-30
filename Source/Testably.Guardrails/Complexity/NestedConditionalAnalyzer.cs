@@ -45,16 +45,11 @@ public sealed class NestedConditionalAnalyzer : DiagnosticAnalyzer
 		   !IsNextLineOfChain(enclosing, conditional);
 
 	/// <summary>
-	///     Whether each condition starts a line together with its value, so that the chain reads like a table.
+	///     Whether each condition starts a new line, so that the chain reads from top to bottom like <c>else if</c>.
 	/// </summary>
 	private static bool IsNextLineOfChain(ConditionalExpressionSyntax previous, ConditionalExpressionSyntax next)
 		=> previous.WhenFalse == next &&
-		   HasValueOnLineOfCondition(previous) &&
-		   HasValueOnLineOfCondition(next) &&
 		   GetLine(previous.WhenTrue.GetLastToken()) < GetLine(next.GetFirstToken());
-
-	private static bool HasValueOnLineOfCondition(ConditionalExpressionSyntax conditional)
-		=> GetLine(conditional.Condition.GetLastToken()) == GetLine(conditional.WhenTrue.GetFirstToken());
 
 	private static int GetLine(SyntaxToken token)
 		=> token.GetLocation().GetLineSpan().StartLinePosition.Line;
