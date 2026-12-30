@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -27,20 +29,56 @@ public sealed class KeywordInCommentAnalyzer : DiagnosticAnalyzer
 
 	private static void AnalyzeElement(SyntaxNodeAnalysisContext context)
 	{
-		if (context.Node is XmlElementSyntax
-		    {
-			    StartTag: { Name: { Prefix: null, LocalName.ValueText: "c", }, Attributes.Count: 0, },
-			    Content: { Count: 1, } content,
-		    } element &&
-		    content[0] is XmlTextSyntax { TextTokens: { Count: 1, } tokens, } &&
-		    IsKeyword(tokens[0].ValueText))
+		if (GetCode(context.Node) is { } code && IsKeyword(code) && !IsListedWithOtherValue(context.Node))
 		{
 			context.ReportDiagnostic(Diagnostic.Create(DiagnosticDescriptors.KeywordInComment,
-				element.GetLocation(),
-				ImmutableDictionary<string, string?>.Empty.Add("Keyword", tokens[0].ValueText),
-				tokens[0].ValueText));
+				context.Node.GetLocation(),
+				ImmutableDictionary<string, string?>.Empty.Add("Keyword", code),
+				code));
 		}
 	}
+
+	private static string? GetCode(SyntaxNode? node)
+		=> node is XmlElementSyntax
+		   {
+			   StartTag: { Name: { Prefix: null, LocalName.ValueText: "c", }, Attributes.Count: 0, },
+			   Content: { Count: 1, } content,
+		   } &&
+		   content[0] is XmlTextSyntax { TextTokens: { Count: 1, } tokens, }
+			? tokens[0].ValueText
+			: null;
+
+	/// <remarks>
+	///     In a list like <c>none</c>, <c>new</c> or <c>all</c>, the text is a value and not the keyword.
+	/// </remarks>
+	private static bool IsListedWithOtherValue(SyntaxNode element)
+	{
+		List<SyntaxNode> siblings = element.Parent!.ChildNodes().ToList();
+		int index = siblings.IndexOf(element);
+		return IsListedWithOtherValue(siblings, index, step: 1) || IsListedWithOtherValue(siblings, index, step: -1);
+	}
+
+	private static bool IsListedWithOtherValue(List<SyntaxNode> siblings, int index, int step)
+	{
+		while (IsListSeparator(siblings.ElementAtOrDefault(index + step)) &&
+		       GetCode(siblings.ElementAtOrDefault(index + (2 * step))) is { } code)
+		{
+			if (!IsKeyword(code) && code.All(character => char.IsLetterOrDigit(character) || character is '_' or '-'))
+			{
+				return true;
+			}
+
+			index += 2 * step;
+		}
+
+		return false;
+	}
+
+	private static bool IsListSeparator(SyntaxNode? node)
+		=> node is XmlTextSyntax text &&
+		   string.Concat(text.TextTokens.SelectMany(token => token.ValueText)
+				   .Where(character => !char.IsWhiteSpace(character)))
+			   is "," or "or" or "and" or ",or" or ",and" or "/";
 
 	/// <remarks>
 	///     Most contextual keywords like <c>value</c> or <c>record</c> are also common names.

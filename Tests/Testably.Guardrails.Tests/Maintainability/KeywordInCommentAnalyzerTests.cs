@@ -25,6 +25,25 @@ public sealed class KeywordInCommentAnalyzerTests
 			$"/// <summary>{comment}</summary>\nclass MyClass;");
 
 	[Test]
+	[Arguments("<c>none</c>, <c>new</c> or <c>all</c>")]
+	[Arguments("<c>new</c>, <c>default</c>,\n/// and <c>all</c>")]
+	[Arguments("<c>1</c> and <c>true</c>")]
+	[Arguments("<c>false</c>/<c>0</c>")]
+	public async Task WhenListedWithOtherValue_ShouldNotBeReported(string comment)
+		=> await AnalyzerVerifier<KeywordInCommentAnalyzer>.VerifyAsync(
+			$"/// <summary>{comment}</summary>\nclass MyClass;");
+
+	[Test]
+	[Arguments("[|<c>in</c>|], [|<c>ref</c>|] or [|<c>out</c>|]")]
+	[Arguments("[|<c>in</c>|] or <c>ref readonly</c>")]
+	[Arguments("The [|<c>true</c>|] operator (<c>op_True</c>)")]
+	[Arguments("[|<c>params</c>|] arrays, <c>dynamic</c>")]
+	[Arguments("[|<c>null</c>|] or <see cref=\"MyClass\" />")]
+	public async Task WhenNotListedWithOtherValue_ShouldBeReported(string comment)
+		=> await AnalyzerVerifier<KeywordInCommentAnalyzer>.VerifyAsync(
+			$"/// <summary>{comment}</summary>\nclass MyClass;");
+
+	[Test]
 	public async Task WhenOrdinaryComment_ShouldNotBeReported()
 		=> await AnalyzerVerifier<KeywordInCommentAnalyzer>.VerifyAsync("// <c>null</c>\nclass MyClass;");
 
