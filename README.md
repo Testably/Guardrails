@@ -74,7 +74,7 @@ dotnet_diagnostic.GRD1003.max_nesting_depth = 4
 
 A conditional expression (`a ? b : c`) is nested in another one. Use `if` statements or a `switch`, or extract a method. The rule also reports a chain like `a ? 1 : b ? 2 : 3`, but only once, no matter how long it is. A conditional expression in a lambda is not nested in the one around the lambda.
 
-A chain is allowed when each condition starts a new line together with its value, because it then reads like a table:
+A chain is allowed when each condition starts a new line, because it then reads from top to bottom:
 
 ```csharp
 string size = count < 10 ? "small"
@@ -82,7 +82,7 @@ string size = count < 10 ? "small"
     : "large";
 ```
 
-The code fix writes a chain like this. It is not available when the nested expression is in another place, or when the chain contains a comment.
+The value can also be on a line of its own. The code fix writes a chain like the one above. It is not available when the nested expression is in another place, or when the chain contains a comment.
 
 ### GRD2001
 
