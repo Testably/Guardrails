@@ -1,0 +1,13 @@
+<Project>
+
+	<PropertyGroup>
+		<GuardrailsVersion>0.2.0</GuardrailsVersion>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<!-- NuGet reports a cycle when a project references a package with its own name. -->
+		<PackageDownload Include="Testably.Guardrails" Version="[$(GuardrailsVersion)]"/>
+		<Analyzer Include="$(NuGetPackageRoot)testably.guardrails/$(GuardrailsVersion)/analyzers/dotnet/cs/Testably.Guardrails.dll"/>
+	</ItemGroup>
+
+</Project>

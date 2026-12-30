@@ -38,12 +38,7 @@ public sealed class BlockingOnAsyncCodeAnalyzer : DiagnosticAnalyzer
 
 	private static void Analyze(OperationAnalysisContext context, ISymbol member, IOperation? instance)
 	{
-		if (!IsBlocking(member) ||
-		    context.Operation.Parent is INameOfOperation ||
-		    // An awaiter that wraps another one.
-		    context.ContainingSymbol.Name is "GetResult" ||
-		    (ReturnsTask(GetContainingFunction(context)) && IsCoveredByMicrosoft(member)) ||
-		    (instance is not null && IsKnownToBeCompleted(instance)))
+		if (!IsBlocking(member) || IsAllowed(context, member, instance))
 		{
 			return;
 		}
@@ -66,6 +61,13 @@ public sealed class BlockingOnAsyncCodeAnalyzer : DiagnosticAnalyzer
 			} => IsInNamespace(member, "System.Runtime.CompilerServices"),
 			_ => false,
 		};
+
+	private static bool IsAllowed(OperationAnalysisContext context, ISymbol member, IOperation? instance)
+		=> context.Operation.Parent is INameOfOperation ||
+		   // An awaiter that wraps another one.
+		   context.ContainingSymbol.Name is "GetResult" ||
+		   (ReturnsTask(GetContainingFunction(context)) && IsCoveredByMicrosoft(member)) ||
+		   (instance is not null && IsKnownToBeCompleted(instance));
 
 	private static bool IsInNamespace(ISymbol member, string @namespace)
 		=> string.Equals(member.ContainingNamespace.ToDisplayString(), @namespace, StringComparison.Ordinal);
