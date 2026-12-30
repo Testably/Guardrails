@@ -61,8 +61,18 @@ internal static class AvailableCancellationToken
 		   declaration.SpanStart < node.SpanStart &&
 		   // A variable is not usable in its own initializer.
 		   !(variable is ILocalSymbol && declaration.Span.Contains(node.Span)) &&
+		   !IsDeclaredWithoutToken(declaration) &&
 		   (staticFunction is null || staticFunction.Span.Contains(declaration.Span)) &&
 		   variable is not IParameterSymbol { RefKind: RefKind.Out, };
+
+	/// <remarks>
+	///     Such a variable often only records the token that another function gets.
+	/// </remarks>
+	private static bool IsDeclaredWithoutToken(SyntaxNode declaration)
+		=> declaration is VariableDeclaratorSyntax variable &&
+		   variable.Initializer?.Value is null or DefaultExpressionSyntax or
+			   LiteralExpressionSyntax or
+			   MemberAccessExpressionSyntax { Name.Identifier.ValueText: "None", };
 
 	private static SyntaxNode? GetStaticFunction(SyntaxNode node)
 		=> node.Ancestors().FirstOrDefault(ancestor => ancestor switch

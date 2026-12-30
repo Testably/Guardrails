@@ -64,7 +64,9 @@ public sealed class CancellationTokenAnalyzer : DiagnosticAnalyzer
 	{
 		if (invocation.Arguments.Any(argument => argument.ArgumentKind is ArgumentKind.ParamArray ||
 		                                         (argument.ArgumentKind is ArgumentKind.Explicit &&
-		                                          IsToken(argument.Parameter, tokenType))))
+		                                          (IsToken(argument.Parameter, tokenType) ||
+		                                           // The method can get the token from its source.
+		                                           argument.Parameter?.Type.Name is "CancellationTokenSource"))))
 		{
 			return null;
 		}
