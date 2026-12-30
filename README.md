@@ -40,6 +40,7 @@ All rules are warnings by default. Change the severity and the limits in the `.e
 | [GRD4003](#grd4003) | `true`, `false` and `null` as arguments without a name | | | ✔ |
 | [GRD4004](#grd4004) | Overloads that are not next to each other | | | ✔ |
 | [GRD4005](#grd4005) | Keywords in XML comments without `langword` | | | ✔ |
+| [GRD4006](#grd4006) | Types that are not in a file with their name | | | |
 | [GRD5001](#grd5001) | Text that depends on the current culture | `report_integers` | `false` | ✔ |
 | [GRD5002](#grd5002) | Methods and lambdas that are `async void` | | | ✔ |
 | [GRD5003](#grd5003) | Code that blocks until a task is completed | | | ✔ |
@@ -159,6 +160,12 @@ An XML comment marks a keyword only as code, so tools cannot highlight or link i
 ```
 
 The rule applies to the reserved keywords of C#, `async` and `await`. It does not report other contextual keywords like `value`, because they are also common names, and neither a keyword in a list with other values like `<c>none</c>, <c>new</c> or <c>all</c>`. The compiler only reads XML comments when `GenerateDocumentationFile` is set, so without it the rule reports nothing in a build.
+
+### GRD4006
+
+A type is in a file with another name, either because the file has a different name or because it contains several types. Move the type into its own file, or nest it in the type it belongs to.
+
+The name of the file only counts up to the first dot, so `Order.Validation.cs` can contain a part of `Order`, and `MainWindow.xaml.cs` the class `MainWindow`. Write a generic type as `Result.cs` or `Result{T}.cs`. The rule does not report nested types, delegates and types with the `file` modifier.
 
 ### GRD5001
 

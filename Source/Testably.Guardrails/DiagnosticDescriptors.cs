@@ -123,6 +123,16 @@ internal static class DiagnosticDescriptors
 		"Tools can only highlight and link a keyword that is marked with 'langword'.",
 		HelpLink + "grd4005");
 
+	public static readonly DiagnosticDescriptor TypeInOtherFile = new(
+		"GRD4006",
+		"Type is not in a file with its name",
+		"Move '{0}' into a file with its name",
+		MaintainabilityCategory,
+		DiagnosticSeverity.Warning,
+		isEnabledByDefault: true,
+		"A type is easy to find when its file has the same name.",
+		HelpLink + "grd4006");
+
 	public static readonly DiagnosticDescriptor CultureDependentText = new(
 		"GRD5001",
 		"Text depends on the current culture",
