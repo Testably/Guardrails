@@ -158,7 +158,7 @@ An XML comment marks a keyword only as code, so tools cannot highlight or link i
 /// <returns>The name, or <see langword="null" />.</returns>
 ```
 
-The rule applies to the reserved keywords of C#, `async` and `await`. It does not report other contextual keywords like `value`, because they are also common names. The compiler only reads XML comments when `GenerateDocumentationFile` is set, so without it the rule reports nothing in a build.
+The rule applies to the reserved keywords of C#, `async` and `await`. It does not report other contextual keywords like `value`, because they are also common names, and neither a keyword in a list with other values like `<c>none</c>, <c>new</c> or <c>all</c>`. The compiler only reads XML comments when `GenerateDocumentationFile` is set, so without it the rule reports nothing in a build.
 
 ### GRD5001
 
