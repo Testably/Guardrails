@@ -15,6 +15,7 @@
  GRD4005 | Maintainability | Warning  | Keyword in an XML comment
  GRD4006 | Maintainability | Warning  | Type is not in a file with its name
  GRD4007 | Maintainability | Disabled | Explicit type in a foreach
+ GRD4008 | Maintainability | Disabled | Several declarations in one statement
  GRD5001 | Reliability     | Warning  | Text depends on the current culture
  GRD5002 | Reliability     | Warning  | Async void
  GRD5003 | Reliability     | Warning  | Blocking on async code
