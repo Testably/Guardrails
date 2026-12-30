@@ -213,6 +213,16 @@ internal static class DiagnosticDescriptors
 		"The same order in each type makes it easier to find a member.",
 		HelpLink + "grd4013");
 
+	public static readonly DiagnosticDescriptor MagicValue = new(
+		"GRD4014",
+		"Magic value",
+		"Give '{0}' a name, for example as a constant",
+		MaintainabilityCategory,
+		DiagnosticSeverity.Warning,
+		isEnabledByDefault: true,
+		"A name says what the value means, and a constant needs to be changed in only one place.",
+		HelpLink + "grd4014");
+
 	public static readonly DiagnosticDescriptor CultureDependentText = new(
 		"GRD5001",
 		"Text depends on the current culture",
