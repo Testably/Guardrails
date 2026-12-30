@@ -93,4 +93,4 @@ The rule knows the assertions of aweXpect (`Expect.That`), all classes with a na
 
 A test waits with `Task.Delay` or `Thread.Sleep`. This makes it slow, and it still fails when the delay is too short on a busy build server. Wait for the event itself, or use a virtual clock like the `MockTimeSystem` of [Testably.Abstractions](https://github.com/Testably/Testably.Abstractions).
 
-The rule does not report an infinite delay, which only ends with a cancellation, a delay that limits the time for another task in `Task.WhenAny`, and a call that passes a `TimeProvider`. It does not see delays in helper methods.
+The rule does not report an infinite delay, which only ends with a cancellation, a delay that limits the time for another task in `Task.WhenAny`, a delay in a `while` or `do` loop that waits for a condition, and a call that passes a `TimeProvider`. It does not see delays in helper methods.
