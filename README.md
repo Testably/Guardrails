@@ -45,6 +45,7 @@ The rules are warnings by default, except for those that are marked as off. Chan
 | [GRD4008](#grd4008) | Statements with several declarations (off by default) | | | ✔ |
 | [GRD4009](#grd4009) | Types and members with a normal comment (off by default) | | | ✔ |
 | [GRD4010](#grd4010) | `!` operators without a reason (off by default) | | | |
+| [GRD4011](#grd4011) | Async methods without the suffix `Async` (off by default) | | | |
 | [GRD5001](#grd5001) | Text that depends on the current culture | `report_integers` | `false` | ✔ |
 | [GRD5002](#grd5002) | Methods and lambdas that are `async void` | | | ✔ |
 | [GRD5003](#grd5003) | Code that blocks until a task is completed | | | ✔ |
@@ -242,6 +243,19 @@ The rule is off by default. Turn it on in the `.editorconfig`, but not for tests
 ```ini
 [src/**.cs]
 dotnet_diagnostic.GRD4010.severity = warning
+```
+
+### GRD4011
+
+The name of a method that returns a `Task`, a `ValueTask` or an `IAsyncEnumerable<T>` does not end in `Async`. A part behind an underscore is allowed, like the unit in `GetDelayAsync_ms`, and so is a name that ends in `AsyncEnumerable`, like `ToAsyncEnumerable`.
+
+The rule does not report overrides, interface implementations and `Main`, because their name is given. It also ignores local functions, and methods with an attribute, because they often belong to a framework: tests, commands or web endpoints for example.
+
+The rule is off by default. Turn it on in the `.editorconfig`:
+
+```ini
+[*.cs]
+dotnet_diagnostic.GRD4011.severity = warning
 ```
 
 ### GRD5001

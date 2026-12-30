@@ -173,6 +173,16 @@ internal static class DiagnosticDescriptors
 		"The '!' turns off a warning, so nobody knows later whether it is still correct.",
 		HelpLink + "grd4010");
 
+	public static readonly DiagnosticDescriptor MissingAsyncSuffix = new(
+		"GRD4011",
+		"Name of an async method does not end in 'Async'",
+		"Add the suffix 'Async' to the name of '{0}'",
+		MaintainabilityCategory,
+		DiagnosticSeverity.Warning,
+		isEnabledByDefault: false,
+		"The suffix shows the caller that the method must be awaited.",
+		HelpLink + "grd4011");
+
 	public static readonly DiagnosticDescriptor CultureDependentText = new(
 		"GRD5001",
 		"Text depends on the current culture",

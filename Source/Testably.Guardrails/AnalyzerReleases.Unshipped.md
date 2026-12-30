@@ -18,6 +18,7 @@
  GRD4008 | Maintainability | Disabled | Several declarations in one statement
  GRD4009 | Maintainability | Disabled | Comment on a type or member
  GRD4010 | Maintainability | Disabled | Null-forgiving operator without a reason
+ GRD4011 | Maintainability | Disabled | Name of an async method
  GRD5001 | Reliability     | Warning  | Text depends on the current culture
  GRD5002 | Reliability     | Warning  | Async void
  GRD5003 | Reliability     | Warning  | Blocking on async code
