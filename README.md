@@ -33,6 +33,7 @@ The rules are warnings by default, except for those that are marked as off. Chan
 | [GRD1001](#grd1001) | Members with a high cognitive complexity | `max_cognitive_complexity` | 15 | |
 | [GRD1003](#grd1003) | Control flow that is nested too deeply | `max_nesting_depth` | 4 | |
 | [GRD1004](#grd1004) | Conditional expressions that are nested in another one | | | ✔ |
+| [GRD1005](#grd1005) | Long conditions without a name | `max_condition_parts` | 4 | |
 | [GRD2001](#grd2001) | Methods and constructors with too many parameters | `max_parameters` | 7 | |
 | [GRD3001](#grd3001) | Members that must not be used | `guardrails.restricted_members` | | |
 | [GRD4001](#grd4001) | Suppressed warnings without a reason | | | |
@@ -89,6 +90,22 @@ string size = count < 10 ? "small"
 ```
 
 The value can also be on a line of its own. The code fix writes a chain like the one above. It is not available when the nested expression is in another place, or when the chain contains a comment.
+
+### GRD1005
+
+A condition consists of too many parts that are connected with `&&` or `||`. Write it into a variable or a method with a name that says what it means:
+
+```csharp
+bool isPreferredMember = member.Years > 5 && member.Purchases > 100 && !member.IsBlocked && member.HasNewsletter && !member.IsTest;
+if (isPreferredMember)
+```
+
+The rule does not report a condition that already has a name, because it is assigned to a variable or property, or because a method or property returns it. The parts of a pattern like `is > 1 and < 5` do not count.
+
+```ini
+[*.cs]
+dotnet_diagnostic.GRD1005.max_condition_parts = 4
+```
 
 ### GRD2001
 
