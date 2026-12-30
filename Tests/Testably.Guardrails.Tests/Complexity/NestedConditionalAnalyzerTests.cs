@@ -14,13 +14,17 @@ public sealed class NestedConditionalAnalyzerTests
 	[Arguments("a ? 1 :\nb ? 2 :\n3")]
 	[Arguments("a &&\nb ? 1\n: c ? 2\n: 3")]
 	[Arguments("a ? Math.Max(1,\n2)\n: b ? 3\n: 4")]
+	[Arguments("a\n? 1\n: b\n? 2\n: 3")]
+	[Arguments("a\n? 1\n: b\n? 2\n: c\n? 3\n: 4")]
+	[Arguments("a ? 1\n: b\n? 2\n: 3")]
+	[Arguments("a\n? 1\n: b ? 2\n: 3")]
 	public async Task WhenChainHasOneConditionPerLine_ShouldNotBeReported(string expression)
 		=> await Verify(expression, 0);
 
 	[Test]
-	[Arguments("a\n? 1\n: {|#0:b\n? 2\n: 3|}")]
-	[Arguments("a ? 1\n: {|#0:b\n? 2\n: 3|}")]
-	[Arguments("a\n? 1\n: {|#0:b ? 2\n: 3|}")]
+	[Arguments("a\n? 1 : {|#0:b\n? 2 : 3|}")]
+	[Arguments("a ?\n1 : {|#0:b ?\n2 : 3|}")]
+	[Arguments("a\n? {|#0:b\n? 1\n: 2|}\n: 3")]
 	[Arguments("a ? 1 : {|#0:b ? 2\n: c ? 3\n: 4|}")]
 	[Arguments("a ? 1\n: b ? 2 : {|#0:c ? 3 : 4|}")]
 	[Arguments("a ? {|#0:b ? 1\n: 2|}\n: 3")]
