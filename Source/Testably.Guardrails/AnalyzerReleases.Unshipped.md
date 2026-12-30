@@ -6,6 +6,7 @@
  GRD1001 | Complexity      | Warning  | Cognitive complexity is too high
  GRD1003 | Complexity      | Warning  | Control flow is nested too deeply
  GRD1004 | Complexity      | Warning  | Nested conditional expression
+ GRD1005 | Complexity      | Warning  | Long condition without a name
  GRD2001 | Design          | Warning  | Too many parameters
  GRD3001 | Architecture    | Warning  | Restricted member
  GRD4001 | Maintainability | Warning  | Suppression without a reason
