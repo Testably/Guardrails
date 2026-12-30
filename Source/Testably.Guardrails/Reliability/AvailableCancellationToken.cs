@@ -15,7 +15,8 @@ internal static class AvailableCancellationToken
 	///     The expression for the cancellation token that the code at the <paramref name="node" /> can use.
 	/// </summary>
 	/// <remarks>
-	///     The own token of the function comes first, then one that a parameter provides, then one of the type.
+	///     The own token of the function comes first, then one that a parameter provides, then one of the type. A parameter
+	///     of a primary constructor is a service of the type, so its token does not belong to the function.
 	/// </remarks>
 	public static string? Find(SemanticModel model, SyntaxNode node, INamedTypeSymbol tokenType,
 		CancellationToken cancellationToken)
@@ -36,10 +37,11 @@ internal static class AvailableCancellationToken
 			       .FirstOrDefault() ??
 		       variables
 			       .OfType<IParameterSymbol>()
+			       .Where(parameter => !IsParameterOfPrimaryConstructor(parameter, cancellationToken))
 			       .Select(parameter => GetTokenOf(parameter, model, node, tokenType))
 			       .FirstOrDefault(expression => expression is not null) ??
 		       symbols
-			       .Where(symbol => symbol is IFieldSymbol or IPropertySymbol && IsToken(GetType(symbol), tokenType) &&
+			       .Where(symbol => IsFixedMember(symbol) && IsToken(GetType(symbol), tokenType) &&
 			                        (symbol.IsStatic ||
 			                         (staticFunction is null && member is IMethodSymbol { IsStatic: false, })))
 			       .Select(symbol => symbol.Name.EscapeKeyword())
@@ -73,6 +75,13 @@ internal static class AvailableCancellationToken
 		   variable.Initializer?.Value is null or DefaultExpressionSyntax or
 			   LiteralExpressionSyntax or
 			   MemberAccessExpressionSyntax { Name.Identifier.ValueText: "None", };
+
+	/// <remarks>
+	///     A member that can change often has the token of another operation that is currently running.
+	/// </remarks>
+	private static bool IsFixedMember(ISymbol symbol)
+		=> symbol is IFieldSymbol { IsReadOnly: true, } or
+			IPropertySymbol { SetMethod: null or { IsInitOnly: true, }, };
 
 	private static SyntaxNode? GetStaticFunction(SyntaxNode node)
 		=> node.Ancestors().FirstOrDefault(ancestor => ancestor switch
