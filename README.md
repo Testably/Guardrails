@@ -49,6 +49,7 @@ The rules are warnings by default, except for those that are marked as off. Chan
 | [GRD4011](#grd4011) | Async methods without the suffix `Async` (off by default) | | | |
 | [GRD4012](#grd4012) | Lines that are too long | `max_line_length` | 120 | |
 | [GRD4013](#grd4013) | Types with members in the wrong order | `member_order` | see below | ✔ |
+| [GRD4014](#grd4014) | Numbers and strings in logic without a name | `allowed_numbers` | -1, 0, 1, 2 | |
 | [GRD5001](#grd5001) | Text that depends on the current culture | `report_integers` | `false` | ✔ |
 | [GRD5002](#grd5002) | Methods and lambdas that are `async void` | | | ✔ |
 | [GRD5003](#grd5003) | Code that blocks until a task is completed | | | ✔ |
@@ -305,6 +306,29 @@ dotnet_diagnostic.GRD4013.member_order = public_enum, constant, static_field, re
 When you leave out a kind, its members stay behind the member above them. A field directly above the property that uses it belongs to the property. The rule reports a type only once, and ignores types with a `[StructLayout]`, because the order of their fields matters.
 
 The code fix sorts the whole type and keeps the order within each kind. It is not available when the type contains a directive like `#if` or `#region`, or when a static field would move above the initializer of a static property.
+
+### GRD4014
+
+A comparison, a calculation or a `switch` uses a number or a string without a name. Write it into a constant:
+
+```csharp
+private const int MaxRetryCount = 3;
+
+if (retryCount > MaxRetryCount)
+```
+
+The rule does not report:
+
+- empty strings and the numbers in `allowed_numbers`
+- a multiplication or division with a power of ten, because it converts a unit
+- values in a static field or `GetHashCode`
+- values outside of logic, like an argument or the value of a variable
+- projects that reference a test framework
+
+```ini
+[*.cs]
+dotnet_diagnostic.GRD4014.allowed_numbers = -1, 0, 1, 2
+```
 
 ### GRD5001
 
