@@ -153,6 +153,16 @@ internal static class DiagnosticDescriptors
 		"It is easy to miss a variable that is declared behind another one.",
 		HelpLink + "grd4008");
 
+	public static readonly DiagnosticDescriptor CommentOnMember = new(
+		"GRD4009",
+		"Comment on a type or member is no XML comment",
+		"Write this comment as an XML comment",
+		MaintainabilityCategory,
+		DiagnosticSeverity.Warning,
+		isEnabledByDefault: false,
+		"Editors show an XML comment where the member is used, and it moves together with the member.",
+		HelpLink + "grd4009");
+
 	public static readonly DiagnosticDescriptor CultureDependentText = new(
 		"GRD5001",
 		"Text depends on the current culture",
