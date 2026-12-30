@@ -49,7 +49,7 @@ public sealed class KeywordInCommentAnalyzer : DiagnosticAnalyzer
 			: null;
 
 	/// <remarks>
-	///     In a list like <c>none</c>, <c>new</c> or <c>all</c>, the text is a value and not the keyword.
+	///     A keyword that is listed together with other values, like the options of a setting, is a value itself.
 	/// </remarks>
 	private static bool IsListedWithOtherValue(SyntaxNode element)
 	{
@@ -81,7 +81,7 @@ public sealed class KeywordInCommentAnalyzer : DiagnosticAnalyzer
 			   is "," or "or" or "and" or ",or" or ",and" or "/";
 
 	/// <remarks>
-	///     Most contextual keywords like <c>value</c> or <c>record</c> are also common names.
+	///     Most contextual keywords are also common names.
 	/// </remarks>
 	private static bool IsKeyword(string text)
 		=> text is "async" or "await" || SyntaxFacts.IsReservedKeyword(SyntaxFacts.GetKeywordKind(text));
