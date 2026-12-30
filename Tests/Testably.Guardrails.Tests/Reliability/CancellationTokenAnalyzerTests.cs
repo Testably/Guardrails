@@ -41,6 +41,7 @@ public sealed class CancellationTokenAnalyzerTests
 		"inner")]
 	[Arguments("void MyMethod(CancellationToken token) { Action x = () => [|Optional|](); }", "token")]
 	[Arguments("void MyMethod() => [|Optional|]();", "Token")]
+	[Arguments("CancellationToken Init { get; init; } void MyMethod() => [|Optional|]();", "Init")]
 	[Arguments("void MyMethod() { Action x = () => [|Optional|](); }", "Token")]
 	[Arguments("static void MyMethod() => [|Optional|]();", "StaticToken")]
 	[Arguments("void MyMethod(CancellationToken token) { Action x = static () => [|Optional|](); }", "StaticToken")]
@@ -56,7 +57,7 @@ public sealed class CancellationTokenAnalyzerTests
 	{
 		const string members = """
 		                       CancellationToken Token => default;
-		                       static CancellationToken StaticToken;
+		                       static readonly CancellationToken StaticToken;
 		                       static CancellationToken Create(int value) => default;
 		                       """;
 		await Fix(Source(member + members), Source(member.Replace("[|Optional|]()", $"Optional(cancellationToken: {token})") + members));
@@ -84,6 +85,20 @@ public sealed class CancellationTokenAnalyzerTests
 				static int _static = Get();
 				int Instance() => Get(token);
 				static int Static() => Get();
+				static int Get(CancellationToken cancellationToken = default) => 1;
+			}
+			""");
+
+	[Test]
+	public async Task WhenTokenIsMemberOfParameterOfPrimaryConstructor_ShouldNotBeReported()
+		=> await AnalyzerVerifier<CancellationTokenAnalyzer>.VerifyAsync(
+			"""
+			using System.Threading;
+			class Service { public CancellationToken Closing { get; } }
+			class A(Service service)
+			{
+				Service Service { get; } = service;
+				int Instance() => service is null ? 0 : Get();
 				static int Get(CancellationToken cancellationToken = default) => 1;
 			}
 			""");
@@ -119,6 +134,9 @@ public sealed class CancellationTokenAnalyzerTests
 	[Arguments("void MyMethod() => Optional();")]
 	[Arguments("CancellationToken Token => default; static void MyMethod() => Optional();")]
 	[Arguments("CancellationToken Token => default; int _field = Optional();")]
+	[Arguments("CancellationToken _token; void MyMethod() => Optional();")]
+	[Arguments("CancellationToken Token { get; set; } void MyMethod() => Optional();")]
+	[Arguments("public CancellationToken Token { get; private set; } void MyMethod() => Optional();")]
 	[Arguments("void MyMethod() { CancellationToken received = CancellationToken.None; Source(); "
 	           + "void Source(CancellationToken token = default) => received = token; }")]
 	[Arguments("void Own() { } void Own(CancellationToken token) { Own(); }")]
