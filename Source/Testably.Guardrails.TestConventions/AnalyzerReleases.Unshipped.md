@@ -9,4 +9,5 @@
  GRT1004 | Structure     | Warning  | Test class is not sealed
  GRT2001 | Readability   | Warning  | Comment in a test
  GRT2002 | Readability   | Warning  | No empty line before the assertion
+ GRT2003 | Readability   | Warning  | Expected exception without a message
  GRT3001 | Reliability   | Warning  | Delay in a test

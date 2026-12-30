@@ -29,6 +29,7 @@ The rules apply to the tests of TUnit, xUnit, NUnit and MSTest, also when their 
 | [GRT1004](#grt1004) | Test classes that could be sealed | | | ✔ |
 | [GRT2001](#grt2001) | Tests with a comment in their body | | | |
 | [GRT2002](#grt2002) | Tests without an empty line before the first assertion | | | ✔ |
+| [GRT2003](#grt2003) | Expected exceptions without a check of the message | | | |
 | [GRT3001](#grt3001) | Tests that use `Task.Delay` or `Thread.Sleep` | | | |
 
 ### GRT0001
@@ -88,6 +89,18 @@ Use empty lines instead of comments like `// Arrange`. The rule only reports the
 The first assertion of a test directly follows other code. An empty line shows where the assertions start.
 
 The rule knows the assertions of aweXpect (`Expect.That`), all classes with a name that ends in `Assert`, and the extension method `Should()`. An expectation that is only stored in a variable is no assertion yet. The rule does not report an assertion that is the first statement, is nested in another statement like `if`, or follows a directive.
+
+### GRT2003
+
+The test only expects the type of an exception. It also succeeds when the code fails for another reason, for example when a different argument is `null`:
+
+```csharp
+await That(Act).Throws<ArgumentException>();
+
+await That(Act).Throws<ArgumentException>().WithMessage("The name must not be empty");
+```
+
+The rule knows `Throws` and `ThrowsExactly` of aweXpect. Another check of the exception is also enough, like `WithParamName`, `WithInner` or `Whose`. The rule does not report a call when the test uses the exception that it returns.
 
 ### GRT3001
 
