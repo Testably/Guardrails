@@ -84,7 +84,7 @@ public sealed class MagicValueAnalyzer : DiagnosticAnalyzer
 		double exponent = Math.Log10(number);
 		return value.Parent!.Kind() is SyntaxKind.MultiplyExpression or SyntaxKind.DivideExpression or
 			       SyntaxKind.MultiplyAssignmentExpression or SyntaxKind.DivideAssignmentExpression &&
-		       Math.Abs(exponent - Math.Round(exponent)) < RoundingError;
+		       Math.Abs(exponent - Math.Round(exponent, MidpointRounding.ToEven)) < RoundingError;
 	}
 
 	/// <summary>
