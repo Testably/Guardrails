@@ -135,6 +135,21 @@ public sealed class BlockingOnAsyncCodeAnalyzer : DiagnosticAnalyzer
 		   member.DescendantNodes()
 			   .TakeWhile(node => node.SpanStart < task.SpanStart)
 			   .OfType<MemberAccessExpressionSyntax>()
-			   .Any(access => access.Name.Identifier.ValueText is "IsCompleted" or "IsCompletedSuccessfully" &&
-			                  SyntaxFactory.AreEquivalent(access.Expression, task));
+			   .Any(access => IsCheckOfCompletion(access) && SyntaxFactory.AreEquivalent(access.Expression, task));
+
+	/// <summary>
+	///     Whether the <paramref name="access" /> is like <c>task.IsCompleted</c> or part of
+	///     <c>task.Status == TaskStatus.RanToCompletion</c>.
+	/// </summary>
+	private static bool IsCheckOfCompletion(MemberAccessExpressionSyntax access)
+		=> access.Name.Identifier.ValueText switch
+		{
+			"IsCompleted" or "IsCompletedSuccessfully" => true,
+			"Status" => access.Parent is IsPatternExpressionSyntax or
+				            BinaryExpressionSyntax &&
+			            access.Parent.DescendantNodes()
+				            .OfType<IdentifierNameSyntax>()
+				            .Any(name => name.Identifier.ValueText is "RanToCompletion"),
+			_ => false,
+		};
 }
