@@ -192,7 +192,7 @@ The code fix returns a `Task` from a method or local function. Check the callers
 
 `Result`, `Wait()` or `GetAwaiter().GetResult()` blocks the thread until a task is completed, which can cause a deadlock. Use `await` instead.
 
-The rule does not report a task when the same member checks its `IsCompleted` or `IsCompletedSuccessfully` before, or when it is the parameter of a `ContinueWith`. Turn on [CA1849](https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1849) as well: it reports most blocking calls in methods that return a task, so this rule only reports there what CA1849 misses, for example a `ValueTask`.
+The rule does not report a task when the same member checks before that it is completed, with `IsCompleted`, `IsCompletedSuccessfully` or `Status` and `TaskStatus.RanToCompletion`, or when it is the parameter of a `ContinueWith`. Turn on [CA1849](https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1849) as well: it reports most blocking calls in methods that return a task, so this rule only reports there what CA1849 misses, for example a `ValueTask`.
 
 The code fix is only available in a function that is already `async`, because another return type also changes the callers. An exception is then no longer wrapped in an `AggregateException`.
 

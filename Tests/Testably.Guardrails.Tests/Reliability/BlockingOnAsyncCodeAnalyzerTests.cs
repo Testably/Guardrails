@@ -165,6 +165,23 @@ public sealed class BlockingOnAsyncCodeAnalyzerTests
 			Result(3, "Task.Result"));
 
 	[Test]
+	[Arguments("task.Status == TaskStatus.RanToCompletion ? task.Result : 0")]
+	[Arguments("TaskStatus.RanToCompletion == task.Status ? task.Result : 0")]
+	[Arguments("task.Status != TaskStatus.RanToCompletion ? 0 : task.Result")]
+	[Arguments("task.Status is TaskStatus.RanToCompletion ? task.Result : 0")]
+	[Arguments("task.Status is not TaskStatus.RanToCompletion ? 0 : task.Result")]
+	public async Task WhenStatusIsCompleted_ShouldNotBeReported(string expression)
+		=> await Verify($"class MyClass {{ int MyMethod(Task<int> task) => {expression}; }}");
+
+	[Test]
+	[Arguments("task.Status == TaskStatus.Running ? task.{|#0:Result|} : 0")]
+	[Arguments("other.Status == TaskStatus.RanToCompletion ? task.{|#0:Result|} : 0")]
+	[Arguments("task.Status.ToString().Length + task.{|#0:Result|}")]
+	public async Task WhenStatusIsNotCompleted_ShouldBeReported(string expression)
+		=> await Verify($"class MyClass {{ int MyMethod(Task<int> task, Task<int> other) => {expression}; }}",
+			Result(0, "Task.Result"));
+
+	[Test]
 	public async Task WhenTopLevelStatement_ShouldBeReported()
 		=> await AnalyzerVerifier<BlockingOnAsyncCodeAnalyzer>.VerifyTopLevelStatementsAsync(
 			"System.Threading.Tasks.Task.Delay(1).{|#0:Wait|}();", null,
