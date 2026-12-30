@@ -33,10 +33,7 @@ public sealed class MissingAsyncSuffixAnalyzer : DiagnosticAnalyzer
 		if (method is { MethodKind: MethodKind.Ordinary, PartialDefinitionPart: null, } &&
 		    IsAsync(method.ReturnType) &&
 		    !HasSuffix(method.Name) &&
-		    // The attributes of both parts of a partial method count.
-		    method.GetAttributes().IsEmpty &&
-		    !method.IsOverrideOrImplementation() &&
-		    !IsEntryPoint(method))
+		    CanBeRenamed(method))
 		{
 			context.ReportDiagnostic(Diagnostic.Create(DiagnosticDescriptors.MissingAsyncSuffix,
 				method.Locations[0], method.Name));
@@ -55,6 +52,12 @@ public sealed class MissingAsyncSuffixAnalyzer : DiagnosticAnalyzer
 		=> name.EndsWith(Suffix, StringComparison.Ordinal) ||
 		   name.Contains(Suffix + "_") ||
 		   name.EndsWith("AsyncEnumerable", StringComparison.Ordinal);
+
+	private static bool CanBeRenamed(IMethodSymbol method)
+		// The attributes of both parts of a partial method count.
+		=> method.GetAttributes().IsEmpty &&
+		   !method.IsOverrideOrImplementation() &&
+		   !IsEntryPoint(method);
 
 	private static bool IsEntryPoint(IMethodSymbol method)
 		=> method is { IsStatic: true, Name: "Main" or "<Main>$", };

@@ -30,16 +30,18 @@ public sealed class DelayInTestAnalyzer : DiagnosticAnalyzer
 	private static void AnalyzeInvocation(OperationAnalysisContext context)
 	{
 		IInvocationOperation invocation = (IInvocationOperation)context.Operation;
-		if (IsDelay(invocation.TargetMethod) &&
-		    !invocation.Arguments.Any(argument => IsVirtualClock(argument) || IsInfinite(argument.Value)) &&
-		    context.ContainingSymbol is IMethodSymbol method && method.IsTest() &&
-		    !IsTimeLimit(invocation) && !IsPolling(invocation.Syntax))
+		if (WaitsForRealTime(invocation) && context.ContainingSymbol is IMethodSymbol method && method.IsTest())
 		{
 			context.ReportDiagnostic(Diagnostic.Create(DiagnosticDescriptors.DelayInTest,
 				invocation.Syntax.GetLocation(),
 				$"{invocation.TargetMethod.ContainingType.Name}.{invocation.TargetMethod.Name}", method.Name));
 		}
 	}
+
+	private static bool WaitsForRealTime(IInvocationOperation invocation)
+		=> IsDelay(invocation.TargetMethod) &&
+		   !invocation.Arguments.Any(argument => IsVirtualClock(argument) || IsInfinite(argument.Value)) &&
+		   !IsTimeLimit(invocation) && !IsPolling(invocation.Syntax);
 
 	private static bool IsDelay(IMethodSymbol method)
 		=> method switch

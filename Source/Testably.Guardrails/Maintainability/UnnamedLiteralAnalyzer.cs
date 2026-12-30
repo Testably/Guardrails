@@ -35,8 +35,12 @@ public sealed class UnnamedLiteralAnalyzer : DiagnosticAnalyzer
 		    {
 			    NameColon: null,
 			    Parent: ArgumentListSyntax { Arguments.Count: > 1, },
-		    } argument ||
-		    !IsUnclearLiteral(argument.Expression) ||
+		    } argument)
+		{
+			return;
+		}
+
+		if (!IsUnclearLiteral(argument.Expression) ||
 		    !IsExplainedByName(parameter) ||
 		    operation.IsInExpressionTree())
 		{

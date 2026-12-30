@@ -23,6 +23,7 @@ internal static class AvailableCancellationToken
 	{
 		SyntaxNode? staticFunction = GetStaticFunction(node);
 		ISymbol? member = GetMember(model.GetEnclosingSymbol(node.SpanStart, cancellationToken));
+		bool hasInstance = staticFunction is null && member is IMethodSymbol { IsStatic: false, };
 		ImmutableArray<ISymbol> symbols = model.LookupSymbols(node.SpanStart);
 		List<ISymbol> variables = symbols
 			.Where(symbol => symbol is IParameterSymbol or ILocalSymbol &&
@@ -42,8 +43,7 @@ internal static class AvailableCancellationToken
 			       .FirstOrDefault(expression => expression is not null) ??
 		       symbols
 			       .Where(symbol => IsFixedMember(symbol) && IsToken(GetType(symbol), tokenType) &&
-			                        (symbol.IsStatic ||
-			                         (staticFunction is null && member is IMethodSymbol { IsStatic: false, })))
+			                        (symbol.IsStatic || hasInstance))
 			       .Select(symbol => symbol.Name.EscapeKeyword())
 			       .FirstOrDefault();
 	}

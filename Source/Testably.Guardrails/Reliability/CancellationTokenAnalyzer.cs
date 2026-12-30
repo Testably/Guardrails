@@ -91,10 +91,7 @@ public sealed class CancellationTokenAnalyzer : DiagnosticAnalyzer
 			{
 				if (GetComparableOverload(candidate, method) is { } overload &&
 				    IsSameWithToken(overload, method, tokenType) &&
-				    model.IsAccessible(position, candidate) &&
-				    // The overload with the token often calls the one without it.
-				    !SymbolEqualityComparer.Default.Equals(candidate.OriginalDefinition, caller.OriginalDefinition) &&
-				    !candidate.GetAttributes().Any(attribute => attribute.AttributeClass?.Name is "ObsoleteAttribute"))
+				    IsUsable(candidate, model, position, caller))
 				{
 					return overload;
 				}
@@ -103,6 +100,12 @@ public sealed class CancellationTokenAnalyzer : DiagnosticAnalyzer
 
 		return null;
 	}
+
+	private static bool IsUsable(IMethodSymbol candidate, SemanticModel model, int position, ISymbol caller)
+		=> model.IsAccessible(position, candidate) &&
+		   // The overload with the token often calls the one without it.
+		   !SymbolEqualityComparer.Default.Equals(candidate.OriginalDefinition, caller.OriginalDefinition) &&
+		   !candidate.GetAttributes().Any(attribute => attribute.AttributeClass?.Name is "ObsoleteAttribute");
 
 	/// <summary>
 	///     The <paramref name="candidate" /> with the same receiver and type arguments as the <paramref name="method" />.
