@@ -72,6 +72,16 @@ internal static class DiagnosticDescriptors
 		"An empty line shows where the assertions of a test start.",
 		HelpLink + "grt2002");
 
+	public static readonly DiagnosticDescriptor ExceptionWithoutDetails = new(
+		"GRT2003",
+		"Expected exception is not checked further",
+		"Check the message of the expected exception, for example with 'WithMessage'",
+		ReadabilityCategory,
+		DiagnosticSeverity.Warning,
+		isEnabledByDefault: true,
+		"A test that only expects the type also succeeds when the code fails for another reason.",
+		HelpLink + "grt2003");
+
 	public static readonly DiagnosticDescriptor DelayInTest = new(
 		"GRT3001",
 		"Test waits for real time",
