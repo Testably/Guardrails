@@ -53,6 +53,16 @@ internal static class DiagnosticDescriptors
 		"It is hard to see which condition a value of a nested conditional expression belongs to.",
 		HelpLink + "grd1004");
 
+	public static readonly DiagnosticDescriptor UnnamedCondition = new(
+		"GRD1005",
+		"Long condition without a name",
+		"Give this condition a name, because its {0} parts exceed the maximum of {1}",
+		ComplexityCategory,
+		DiagnosticSeverity.Warning,
+		isEnabledByDefault: true,
+		"It is hard to see what a condition with many parts means.",
+		HelpLink + "grd1005");
+
 	public static readonly DiagnosticDescriptor TooManyParameters = new(
 		"GRD2001",
 		"Too many parameters",
