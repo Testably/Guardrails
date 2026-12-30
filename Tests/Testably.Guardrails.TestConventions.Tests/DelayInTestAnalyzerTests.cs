@@ -15,6 +15,9 @@ public sealed class DelayInTestAnalyzerTests
 	[Arguments("await Task.WhenAny([|Task.Delay(10)|], [|Task.Delay(20)|]);")]
 	[Arguments("await Task.WhenAll(Task.CompletedTask, [|Task.Delay(10)|]);")]
 	[Arguments("_ = [|Task.Delay(10)|].ContinueWith(_ => { });")]
+	[Arguments("for (int i = 0; i < 10; i++) { await [|Task.Delay(10)|]; }")]
+	[Arguments("while (DateTime.Now.Year < 1) { Func<Task> act = () => [|Task.Delay(10)|]; }")]
+	[Arguments("while (DateTime.Now.Year < 1) { Task Act() => [|Task.Delay(10)|]; }")]
 	public async Task WhenTestWaits_ShouldBeReported(string statement)
 		=> await AnalyzerVerifier<DelayInTestAnalyzer>.VerifyAsync(
 			$"class MyTests {{ [Test] public async Task MyTest() {{ {statement} }} }}");
@@ -34,6 +37,8 @@ public sealed class DelayInTestAnalyzerTests
 	[Arguments("[Test] public Task MyTest() => Task.Delay(Timeout.InfiniteTimeSpan);")]
 	[Arguments("[Test] public Task MyTest() => Task.WhenAny(Task.CompletedTask, Task.Delay(1));")]
 	[Arguments("[Test] public Task MyTest() => Task.WhenAny(Task.Delay(1), Task.Run(() => { }));")]
+	[Arguments("[Test] public async Task MyTest() { while (DateTime.Now.Year < 1) { await Task.Delay(1); } }")]
+	[Arguments("[Test] public void MyTest() { do { Thread.Sleep(1); } while (DateTime.Now.Year < 1); }")]
 	[Arguments("[Test] public Task MyTest() => Other.Task.Delay(1);")]
 	[Arguments("[Test] public void MyTest() => Other.Thread.Sleep(1);")]
 	[Arguments("[Test] public async Task MyTest() => await Task.Yield();")]
