@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using Microsoft.CodeAnalysis;
@@ -66,31 +65,10 @@ public sealed class SuppressionWithoutReasonAnalyzer : DiagnosticAnalyzer
 	/// </summary>
 	private static bool HasReason(PragmaWarningDirectiveTriviaSyntax directive)
 		=> directive.DescendantTrivia().ContainComment() ||
-		   GetCommentsAbove(directive.ParentTrivia).ContainComment();
-
-	private static IEnumerable<SyntaxTrivia> GetCommentsAbove(SyntaxTrivia directive)
-	{
-		int lineBreaks = 0;
-		foreach (SyntaxTrivia trivia in directive.Token.LeadingTrivia
-			         .TakeWhile(trivia => trivia != directive)
-			         .Reverse())
-		{
-			if (trivia.IsKind(SyntaxKind.EndOfLineTrivia) && ++lineBreaks == 2)
-			{
-				yield break;
-			}
-
-			if (trivia.IsComment())
-			{
-				lineBreaks = 0;
-				yield return trivia;
-			}
-			else if (!trivia.IsKind(SyntaxKind.WhitespaceTrivia) && !trivia.IsKind(SyntaxKind.EndOfLineTrivia))
-			{
-				yield break;
-			}
-		}
-	}
+		   directive.ParentTrivia.Token.LeadingTrivia
+			   .TakeWhile(trivia => trivia != directive.ParentTrivia)
+			   .GetLastComments()
+			   .ContainComment();
 
 	private static void AnalyzeAttribute(SyntaxNodeAnalysisContext context)
 	{

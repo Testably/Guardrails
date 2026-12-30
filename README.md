@@ -43,6 +43,7 @@ The rules are warnings by default, except for those that are marked as off. Chan
 | [GRD4006](#grd4006) | Types that are not in a file with their name | | | |
 | [GRD4007](#grd4007) | `foreach` loops without `var` (off by default) | | | ✔ |
 | [GRD4008](#grd4008) | Statements with several declarations (off by default) | | | ✔ |
+| [GRD4009](#grd4009) | Types and members with a normal comment (off by default) | | | ✔ |
 | [GRD5001](#grd5001) | Text that depends on the current culture | `report_integers` | `false` | ✔ |
 | [GRD5002](#grd5002) | Methods and lambdas that are `async void` | | | ✔ |
 | [GRD5003](#grd5003) | Code that blocks until a task is completed | | | ✔ |
@@ -199,6 +200,29 @@ The rule is off by default. Turn it on in the `.editorconfig`:
 ```ini
 [*.cs]
 dotnet_diagnostic.GRD4008.severity = warning
+```
+
+### GRD4009
+
+A normal comment is directly above a type or a member. An XML comment is better there: editors show it where the member is used, and it moves together with the member.
+
+```csharp
+// The device needs this time to restart
+private const int Delay = 500;
+
+/// <remarks>
+///     The device needs this time to restart
+/// </remarks>
+private const int Delay = 500;
+```
+
+The rule does not report a comment with an empty line below it, the reason for a `#pragma warning disable`, and comments for tools like `// ReSharper disable`. The code fix writes the text into `<remarks>`. It is not available when the member already has an XML comment. Check first that the comment is no code that was only turned off.
+
+The rule is off by default. Turn it on in the `.editorconfig`:
+
+```ini
+[*.cs]
+dotnet_diagnostic.GRD4009.severity = warning
 ```
 
 ### GRD5001
