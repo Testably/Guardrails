@@ -8,6 +8,7 @@
  GRD1004 | Complexity      | Warning  | Nested conditional expression
  GRD1005 | Complexity      | Warning  | Long condition without a name
  GRD2001 | Design          | Warning  | Too many parameters
+ GRD2002 | Design          | Warning  | Constructor does more than set up the object
  GRD3001 | Architecture    | Warning  | Restricted member
  GRD4001 | Maintainability | Warning  | Suppression without a reason
  GRD4002 | Maintainability | Warning  | Empty catch without a comment

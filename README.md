@@ -35,6 +35,7 @@ The rules are warnings by default, except for those that are marked as off. Chan
 | [GRD1004](#grd1004) | Conditional expressions that are nested in another one | | | ✔ |
 | [GRD1005](#grd1005) | Long conditions without a name | `max_condition_parts` | 4 | |
 | [GRD2001](#grd2001) | Methods and constructors with too many parameters | `max_parameters` | 7 | |
+| [GRD2002](#grd2002) | Constructors that access files or the network, or start something | | | |
 | [GRD3001](#grd3001) | Members that must not be used | `guardrails.restricted_members` | | |
 | [GRD4001](#grd4001) | Suppressed warnings without a reason | | | |
 | [GRD4002](#grd4002) | Exceptions that are ignored without a comment | | | |
@@ -118,6 +119,17 @@ A method or constructor has too many parameters. Group related parameters into a
 [*.cs]
 dotnet_diagnostic.GRD2001.max_parameters = 7
 ```
+
+### GRD2002
+
+A constructor should only set up the object. Move other work into a method that the caller can await, like `StartAsync`, or into a factory method. The rule reports a constructor that directly:
+
+- reads or changes files or directories
+- opens a connection, for example to a database
+- starts a timer, a thread, a process or a task, which includes each call of a method that returns a `Task`
+- blocks the thread, for example with `Thread.Sleep`
+
+The rule does not see work in another method that the constructor calls. It ignores static constructors, code in a lambda, because it often runs later, and projects that reference a test framework.
 
 ### GRD3001
 

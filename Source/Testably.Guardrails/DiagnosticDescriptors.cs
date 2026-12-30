@@ -73,6 +73,16 @@ internal static class DiagnosticDescriptors
 		"A long parameter list is hard to call correctly. Group related parameters into a type.",
 		HelpLink + "grd2001");
 
+	public static readonly DiagnosticDescriptor WorkInConstructor = new(
+		"GRD2002",
+		"Constructor does more than set up the object",
+		"Move '{0}' out of the constructor",
+		DesignCategory,
+		DiagnosticSeverity.Warning,
+		isEnabledByDefault: true,
+		"A constructor that accesses files or starts something is slow, hard to test, and nobody can await or cancel it.",
+		HelpLink + "grd2002");
+
 	public static readonly DiagnosticDescriptor RestrictedMember = new(
 		"GRD3001",
 		"Restricted member",
