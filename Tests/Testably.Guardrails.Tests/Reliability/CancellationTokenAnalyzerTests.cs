@@ -47,6 +47,10 @@ public sealed class CancellationTokenAnalyzerTests
 	[Arguments("void MyMethod(CancellationToken token) { F(); static void F() => [|Optional|](); }", "StaticToken")]
 	[Arguments("void MyMethod() { [|Optional|](); CancellationToken later = default; }", "Token")]
 	[Arguments("void MyMethod() { CancellationToken own = Create([|Optional|]()); }", "Token")]
+	[Arguments("void MyMethod() { CancellationToken none = CancellationToken.None; [|Optional|](); }", "Token")]
+	[Arguments("void MyMethod() { CancellationToken none = default; [|Optional|](); }", "Token")]
+	[Arguments("void MyMethod() { CancellationToken none = default(CancellationToken); [|Optional|](); }", "Token")]
+	[Arguments("void MyMethod() { CancellationToken none; [|Optional|](); }", "Token")]
 	[Arguments("void MyMethod(out CancellationToken token) { token = default; [|Optional|](); }", "Token")]
 	public async Task WhenTokenIsAvailable_ShouldUseTheClosest(string member, string token)
 	{
@@ -104,6 +108,7 @@ public sealed class CancellationTokenAnalyzerTests
 	[Arguments("ObsoleteOverload();")]
 	[Arguments("new Other().PrivateOverload();")]
 	[Arguments("WithParams(1, 2, 3);")]
+	[Arguments("WithSource(new CancellationTokenSource());")]
 	[Arguments("CancellationTokenSource.CreateLinkedTokenSource(token);")]
 	[Arguments("Expression<Action> x = () => Overloaded(1);")]
 	public async Task WhenPassedOrNotPossible_ShouldNotBeReported(string statement)
@@ -114,6 +119,8 @@ public sealed class CancellationTokenAnalyzerTests
 	[Arguments("void MyMethod() => Optional();")]
 	[Arguments("CancellationToken Token => default; static void MyMethod() => Optional();")]
 	[Arguments("CancellationToken Token => default; int _field = Optional();")]
+	[Arguments("void MyMethod() { CancellationToken received = CancellationToken.None; Source(); "
+	           + "void Source(CancellationToken token = default) => received = token; }")]
 	[Arguments("void Own() { } void Own(CancellationToken token) { Own(); }")]
 	public async Task WhenNoTokenIsAvailable_ShouldNotBeReported(string members)
 		=> await AnalyzerVerifier<CancellationTokenAnalyzer>.VerifyAsync(Source(members));
@@ -151,6 +158,7 @@ public sealed class CancellationTokenAnalyzerTests
 		     	static void OtherArity<T>(int value, CancellationToken cancellationToken) { }
 		     	static void ObsoleteOverload() { }
 		     	[Obsolete] static void ObsoleteOverload(CancellationToken cancellationToken) { }
+		     	static void WithSource(CancellationTokenSource source, CancellationToken cancellationToken = default) { }
 		     	static void WithParams(int value, params int[] others) { }
 		     	static void WithParams(int value, int[] others, CancellationToken cancellationToken) { }
 		     }

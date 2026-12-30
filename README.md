@@ -208,7 +208,7 @@ public async Task Handle(RequestContext context)
 }
 ```
 
-The rule suggests the first token it finds: a parameter or variable of the function, a member of a parameter, or a field or property of the type. Pass `CancellationToken.None` when the call must not be canceled. The rule also reports everything that [CA2016](https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2016) does, so turn that one off to avoid duplicates.
+The rule suggests the first token it finds: a parameter or variable of the function, a member of a parameter, or a field or property of the type. It ignores a variable that is declared without a token, for example with `CancellationToken.None`, and a call that already passes a `CancellationTokenSource`. Pass `CancellationToken.None` when the call must not be canceled. The rule also reports everything that [CA2016](https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2016) does, so turn that one off to avoid duplicates.
 
 ## Test conventions
 
