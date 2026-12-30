@@ -16,7 +16,7 @@ Add `--prerelease` as long as there is no stable version. The package needs the 
 
 ## Rules
 
-All rules are warnings by default. Change the severity and the options in the `.editorconfig`.
+The rules are warnings by default, except for those that are marked as off. Change the severity and the options in the `.editorconfig`.
 
 The rules apply to the tests of TUnit, xUnit, NUnit and MSTest, also when their attribute derives from the one of the framework. A test class is a class that contains at least one test itself.
 
@@ -28,6 +28,7 @@ The rules apply to the tests of TUnit, xUnit, NUnit and MSTest, also when their 
 | [GRT1003](#grt1003) | Tests that are not in alphabetical order | | | ✔ |
 | [GRT1004](#grt1004) | Test classes that could be sealed | | | ✔ |
 | [GRT1005](#grt1005) | Other members between the tests | | | ✔ |
+| [GRT1006](#grt1006) | Files with several test classes (off by default) | | | |
 | [GRT2001](#grt2001) | Tests with a comment in their body | | | |
 | [GRT2002](#grt2002) | Tests without an empty line before the first assertion | | | ✔ |
 | [GRT2003](#grt2003) | Expected exceptions without a check of the message | | | |
@@ -77,6 +78,17 @@ The rule does not report an abstract class, a class with virtual members and a c
 A helper method or another member is between two tests of a class. Write it before the first or behind the last test, so that the tests are next to each other.
 
 The rule only reports the first member of a class, because the code fix moves all of them behind the last test. The code fix is not available when a member starts with a directive like `#if` or `#region`.
+
+### GRT1006
+
+A file contains more than one class with tests. This also applies to nested classes: write each one into a file like `OrderTests.CancelTests.cs`, where the outer class is `partial`. An outer class without own tests does not count.
+
+The rule is off by default. Turn it on in the `.editorconfig`:
+
+```ini
+[*.cs]
+dotnet_diagnostic.GRT1006.severity = warning
+```
 
 ### GRT2001
 
