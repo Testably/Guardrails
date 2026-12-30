@@ -133,6 +133,16 @@ internal static class DiagnosticDescriptors
 		"A type is easy to find when its file has the same name.",
 		HelpLink + "grd4006");
 
+	public static readonly DiagnosticDescriptor ExplicitTypeInForeach = new(
+		"GRD4007",
+		"Explicit type in 'foreach'",
+		"Use 'var' for '{0}', because an explicit type can hide a cast",
+		MaintainabilityCategory,
+		DiagnosticSeverity.Warning,
+		isEnabledByDefault: false,
+		"The compiler casts each element to an explicit type, which can lose data or throw an exception.",
+		HelpLink + "grd4007");
+
 	public static readonly DiagnosticDescriptor CultureDependentText = new(
 		"GRD5001",
 		"Text depends on the current culture",
