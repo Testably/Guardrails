@@ -10,7 +10,7 @@ using Microsoft.CodeAnalysis.Text;
 namespace Testably.Guardrails.CodeFixers;
 
 /// <summary>
-///     Replaces the type of a variable that is reported by GRD4007 with <c>var</c>.
+///     Replaces the type of a variable that is reported by GRD4007 with <see langword="var" />.
 /// </summary>
 [ExportCodeFixProvider(LanguageNames.CSharp)]
 [Shared]

@@ -50,8 +50,8 @@ public sealed class ExplicitTypeInForeachAnalyzer : DiagnosticAnalyzer
 	}
 
 	/// <remarks>
-	///     The names differ for a tuple with other names for its elements, and for <c>dynamic</c> instead of
-	///     <see langword="object" />.
+	///     The names differ for a tuple with other names for its elements, and for <see langword="dynamic" />
+	///     instead of <see langword="object" />.
 	/// </remarks>
 	private static bool HasSameName(ITypeSymbol first, ITypeSymbol second)
 		=> string.Equals(first.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
