@@ -27,6 +27,7 @@ The rules apply to the tests of TUnit, xUnit, NUnit and MSTest, also when their 
 | [GRT1002](#grt1002) | Tests with a name that does not match the pattern | `guardrails.test_name_pattern` | `[<Context>_]*Should<Outcome>` | |
 | [GRT1003](#grt1003) | Tests that are not in alphabetical order | | | ✔ |
 | [GRT1004](#grt1004) | Test classes that could be sealed | | | ✔ |
+| [GRT1005](#grt1005) | Other members between the tests | | | ✔ |
 | [GRT2001](#grt2001) | Tests with a comment in their body | | | |
 | [GRT2002](#grt2002) | Tests without an empty line before the first assertion | | | ✔ |
 | [GRT2003](#grt2003) | Expected exceptions without a check of the message | | | |
@@ -70,6 +71,12 @@ Other members keep their place. A directive like `#if` or `#region` starts a new
 No other class derives from the test class, so it can be sealed. This shows that its tests only run once, and not again in a derived class.
 
 The rule does not report an abstract class, a class with virtual members and a class with a derived one in the same project.
+
+### GRT1005
+
+A helper method or another member is between two tests of a class. Write it before the first or behind the last test, so that the tests are next to each other.
+
+The rule only reports the first member of a class, because the code fix moves all of them behind the last test. The code fix is not available when a member starts with a directive like `#if` or `#region`.
 
 ### GRT2001
 
