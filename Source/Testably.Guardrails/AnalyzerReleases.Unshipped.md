@@ -20,6 +20,7 @@
  GRD4009 | Maintainability | Disabled | Comment on a type or member
  GRD4010 | Maintainability | Disabled | Null-forgiving operator without a reason
  GRD4011 | Maintainability | Disabled | Name of an async method
+ GRD4012 | Maintainability | Warning  | Line is too long
  GRD5001 | Reliability     | Warning  | Text depends on the current culture
  GRD5002 | Reliability     | Warning  | Async void
  GRD5003 | Reliability     | Warning  | Blocking on async code

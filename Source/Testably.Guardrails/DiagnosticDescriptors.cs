@@ -193,6 +193,16 @@ internal static class DiagnosticDescriptors
 		"The suffix shows the caller that the method must be awaited.",
 		HelpLink + "grd4011");
 
+	public static readonly DiagnosticDescriptor LineTooLong = new(
+		"GRD4012",
+		"Line is too long",
+		"This line has {0} characters, the maximum is {1}",
+		MaintainabilityCategory,
+		DiagnosticSeverity.Warning,
+		isEnabledByDefault: true,
+		"A long line hides its end behind the edge of the editor and of the diff in a review.",
+		HelpLink + "grd4012");
+
 	public static readonly DiagnosticDescriptor CultureDependentText = new(
 		"GRD5001",
 		"Text depends on the current culture",

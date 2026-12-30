@@ -47,6 +47,7 @@ The rules are warnings by default, except for those that are marked as off. Chan
 | [GRD4009](#grd4009) | Types and members with a normal comment (off by default) | | | ✔ |
 | [GRD4010](#grd4010) | `!` operators without a reason (off by default) | | | |
 | [GRD4011](#grd4011) | Async methods without the suffix `Async` (off by default) | | | |
+| [GRD4012](#grd4012) | Lines that are too long | `max_line_length` | 120 | |
 | [GRD5001](#grd5001) | Text that depends on the current culture | `report_integers` | `false` | ✔ |
 | [GRD5002](#grd5002) | Methods and lambdas that are `async void` | | | ✔ |
 | [GRD5003](#grd5003) | Code that blocks until a task is completed | | | ✔ |
@@ -273,6 +274,17 @@ The rule is off by default. Turn it on in the `.editorconfig`:
 ```ini
 [*.cs]
 dotnet_diagnostic.GRD4011.severity = warning
+```
+
+### GRD4012
+
+A line has too many characters. A tab counts as many as the `tab_width` in the `.editorconfig`, or 4 without it.
+
+The rule does not report a line that cannot be wrapped: a directive like `#pragma`, a line in a string over several lines, or a word like a URL that is too long on its own.
+
+```ini
+[*.cs]
+dotnet_diagnostic.GRD4012.max_line_length = 120
 ```
 
 ### GRD5001
