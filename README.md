@@ -44,6 +44,7 @@ The rules are warnings by default, except for those that are marked as off. Chan
 | [GRD4007](#grd4007) | `foreach` loops without `var` (off by default) | | | ✔ |
 | [GRD4008](#grd4008) | Statements with several declarations (off by default) | | | ✔ |
 | [GRD4009](#grd4009) | Types and members with a normal comment (off by default) | | | ✔ |
+| [GRD4010](#grd4010) | `!` operators without a reason (off by default) | | | |
 | [GRD5001](#grd5001) | Text that depends on the current culture | `report_integers` | `false` | ✔ |
 | [GRD5002](#grd5002) | Methods and lambdas that are `async void` | | | ✔ |
 | [GRD5003](#grd5003) | Code that blocks until a task is completed | | | ✔ |
@@ -223,6 +224,24 @@ The rule is off by default. Turn it on in the `.editorconfig`:
 ```ini
 [*.cs]
 dotnet_diagnostic.GRD4009.severity = warning
+```
+
+### GRD4010
+
+The null-forgiving operator `!` turns off the warning of the compiler, so it needs a reason like any other suppression. Write it as a comment above the statement or behind it:
+
+```csharp
+// The window is always set after the start
+Show(application.MainWindow!);
+```
+
+The rule only reports the first `!` of a statement. Often the code can do without it, for example with the `is { } window` pattern or a `required` property.
+
+The rule is off by default. Turn it on in the `.editorconfig`, but not for tests, where a wrong `!` only lets the test fail:
+
+```ini
+[src/**.cs]
+dotnet_diagnostic.GRD4010.severity = warning
 ```
 
 ### GRD5001
