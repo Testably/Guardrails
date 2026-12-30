@@ -87,7 +87,7 @@ Use empty lines instead of comments like `// Arrange`. The rule only reports the
 
 The first assertion of a test directly follows other code. An empty line shows where the assertions start.
 
-The rule knows the assertions of aweXpect (`Expect.That`), all classes with a name that ends in `Assert`, and the extension method `Should()`. It does not report an assertion that is the first statement, is nested in another statement like `if`, or follows a directive.
+The rule knows the assertions of aweXpect (`Expect.That`), all classes with a name that ends in `Assert`, and the extension method `Should()`. An expectation that is only stored in a variable is no assertion yet. The rule does not report an assertion that is the first statement, is nested in another statement like `if`, or follows a directive.
 
 ### GRT3001
 

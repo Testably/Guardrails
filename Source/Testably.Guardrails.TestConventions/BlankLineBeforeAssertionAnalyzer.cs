@@ -58,12 +58,25 @@ public sealed class BlankLineBeforeAssertionAnalyzer : DiagnosticAnalyzer
 			.DescendantNodesAndSelf(node => node is not (AnonymousFunctionExpressionSyntax or
 				LocalFunctionStatementSyntax))
 			.OfType<InvocationExpressionSyntax>()
-			.Any(invocation => IsAssertion(model.GetSymbolInfo(invocation, cancellationToken).Symbol));
+			.Any(invocation => model.GetSymbolInfo(invocation, cancellationToken).Symbol is { } method &&
+			                   (IsAssertion(method) || (IsExpectation(method) && !IsOnlyStored(invocation, statement))));
 
-	private static bool IsAssertion(ISymbol? method)
-		=> method?.ContainingType.Name.EndsWith("Assert", StringComparison.Ordinal) == true ||
-		   method is { Name: "That" or "ThatAll" or "ThatAny", ContainingType.Name: "Expect", } or
-			   IMethodSymbol { Name: "Should", IsExtensionMethod: true, };
+	private static bool IsAssertion(ISymbol method)
+		=> method.ContainingType.Name.EndsWith("Assert", StringComparison.Ordinal) ||
+		   method is IMethodSymbol { Name: "Should", IsExtensionMethod: true, };
+
+	private static bool IsExpectation(ISymbol method)
+		=> method is { Name: "That" or "ThatAll" or "ThatAny", ContainingType.Name: "Expect", };
+
+	/// <remarks>
+	///     An expectation checks nothing until it is awaited.
+	/// </remarks>
+	private static bool IsOnlyStored(InvocationExpressionSyntax expectation, StatementSyntax statement)
+		=> statement is LocalDeclarationStatementSyntax or
+			   ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax, } &&
+		   !expectation.Ancestors()
+			   .TakeWhile(ancestor => ancestor != statement)
+			   .Any(ancestor => ancestor is AwaitExpressionSyntax);
 
 	/// <remarks>
 	///     A directive like <c>#if</c> already separates the statements.
