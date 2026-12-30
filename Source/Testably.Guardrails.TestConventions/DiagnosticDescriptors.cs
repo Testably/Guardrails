@@ -52,6 +52,16 @@ internal static class DiagnosticDescriptors
 		"A sealed class shows that no other test class inherits its tests.",
 		HelpLink + "grt1004");
 
+	public static readonly DiagnosticDescriptor MemberBetweenTests = new(
+		"GRT1005",
+		"Another member is between the tests",
+		"Move '{0}' behind the last test of the class",
+		StructureCategory,
+		DiagnosticSeverity.Warning,
+		isEnabledByDefault: true,
+		"Tests without other members between them are easier to read and to find.",
+		HelpLink + "grt1005");
+
 	public static readonly DiagnosticDescriptor CommentInTest = new(
 		"GRT2001",
 		"Comment in a test",
