@@ -40,7 +40,7 @@ All rules are warnings by default. Change the severity and the limits in the `.e
 | [GRD4003](#grd4003) | `true`, `false` and `null` as arguments without a name | | | ✔ |
 | [GRD4004](#grd4004) | Overloads that are not next to each other | | | ✔ |
 | [GRD4005](#grd4005) | Keywords in XML comments without `langword` | | | ✔ |
-| [GRD5001](#grd5001) | Text that depends on the current culture | | | ✔ |
+| [GRD5001](#grd5001) | Text that depends on the current culture | `report_integers` | `false` | ✔ |
 | [GRD5002](#grd5002) | Methods and lambdas that are `async void` | | | ✔ |
 | [GRD5003](#grd5003) | Code that blocks until a task is completed | | | ✔ |
 | [GRD5004](#grd5004) | Calls that do not pass on an available cancellation token | | | ✔ |
@@ -162,14 +162,21 @@ The rule applies to the reserved keywords of C#, `async` and `await`. It does no
 
 ### GRD5001
 
-An interpolated string or a concatenation formats a number or a date with the current culture, so the same code creates different text on another machine. Integers are included, because the culture decides about the negative sign.
+An interpolated string or a concatenation formats a number or a date with the current culture, so the same code creates different text on another machine.
 
 ```csharp
 string text = $"{price} EUR"; // "1.5 EUR" or "1,5 EUR"
 string text = string.Create(CultureInfo.InvariantCulture, $"{price} EUR"); // always "1.5 EUR"
 ```
 
-Use `FormattableString.Invariant($"...")` before .NET 6, or `CultureInfo.CurrentCulture` for text that is meant for the user. Formats that are the same in every culture, like `{date:O}` or `{number:X}`, are not reported, and neither are integers that cannot be negative, like `list.Count`. Combine the rule with [CA1305](https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1305), which reports method calls like `price.ToString()`.
+Use `FormattableString.Invariant($"...")` before .NET 6, or `CultureInfo.CurrentCulture` for text that is meant for the user. Formats that are the same in every culture, like `{date:O}` or `{number:X}`, are not reported. Combine the rule with [CA1305](https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1305), which reports method calls like `price.ToString()`.
+
+The culture also decides about the sign of a negative integer, for example in Swedish. Most integers are an index or a count, so the rule only reports them with a format like `{number:N0}`, unless you turn it on. It then still ignores integers that cannot be negative, like `list.Count`.
+
+```ini
+[*.cs]
+dotnet_diagnostic.GRD5001.report_integers = true
+```
 
 The code fix uses the invariant culture, so check whether the text is meant for the user before you apply it.
 

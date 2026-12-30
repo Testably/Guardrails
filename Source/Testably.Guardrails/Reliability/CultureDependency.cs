@@ -8,7 +8,10 @@ internal static class CultureDependency
 	/// <summary>
 	///     Whether the text of a value depends on the current culture. Unknown types count as independent.
 	/// </summary>
-	public static bool Exists(ITypeSymbol type, bool isNeverNegative, string? format)
+	/// <param name="type">The type of the value.</param>
+	/// <param name="ignoresSign">Whether the sign of a negative integer does not matter.</param>
+	/// <param name="format">The format of the value.</param>
+	public static bool Exists(ITypeSymbol type, bool ignoresSign, string? format)
 	{
 		if (type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T, } nullable)
 		{
@@ -28,10 +31,7 @@ internal static class CultureDependency
 			case SpecialType.System_Int32:
 			case SpecialType.System_Int64:
 			case SpecialType.System_IntPtr:
-				// The culture decides about the sign of a negative number.
-				return isNeverNegative
-					? !IsInvariantFormatOfPositiveInteger(format)
-					: !IsBitFormat(format);
+				return DependsOnCultureAsInteger(ignoresSign, format);
 			case SpecialType.System_Byte:
 			case SpecialType.System_UInt16:
 			case SpecialType.System_UInt32:
@@ -39,20 +39,28 @@ internal static class CultureDependency
 			case SpecialType.System_UIntPtr:
 				return !IsInvariantFormatOfPositiveInteger(format);
 			default:
-				return type.TypeKind is TypeKind.Struct && DependsOnCulture(type, format);
+				return type.TypeKind is TypeKind.Struct && DependsOnCulture(type, ignoresSign, format);
 		}
 	}
 
-	private static bool DependsOnCulture(ITypeSymbol type, string? format)
+	private static bool DependsOnCulture(ITypeSymbol type, bool ignoresSign, string? format)
 		=> type.ToDisplayString() switch
 		{
 			"System.Half" => true,
 			"System.DateTimeOffset" or "System.DateOnly" or "System.TimeOnly" => !IsInvariantDateFormat(format),
 			"System.TimeSpan" => format is "g" or "G",
-			"System.Int128" or "System.Numerics.BigInteger" => !IsBitFormat(format),
+			"System.Int128" or "System.Numerics.BigInteger" => DependsOnCultureAsInteger(ignoresSign, format),
 			"System.UInt128" => !IsInvariantFormatOfPositiveInteger(format),
 			_ => false,
 		};
+
+	/// <remarks>
+	///     The culture decides about the sign of a negative number.
+	/// </remarks>
+	private static bool DependsOnCultureAsInteger(bool ignoresSign, string? format)
+		=> ignoresSign
+			? !IsInvariantFormatOfPositiveInteger(format)
+			: !IsBitFormat(format);
 
 	private static bool IsInvariantDateFormat(string? format)
 		=> format is "o" or "O" or "r" or "R" or "s" or "u";

@@ -7,6 +7,8 @@ namespace Testably.Guardrails.Tests.Reliability;
 
 public sealed class CultureDependentTextAnalyzerTests
 {
+	private const string ReportIntegers = "dotnet_diagnostic.GRD5001.report_integers = true";
+
 	[Test]
 	public async Task WhenConcatenated_ShouldBeReported()
 		=> await Verify(
@@ -25,7 +27,7 @@ public sealed class CultureDependentTextAnalyzerTests
 
 	[Test]
 	public async Task WhenConstantIsNotNegative_ShouldNotBeReported()
-		=> await Verify(
+		=> await VerifyWithIntegers(
 			"""
 			const int Positive = 1;
 			const int Negative = -1;
@@ -53,7 +55,7 @@ public sealed class CultureDependentTextAnalyzerTests
 	[Arguments("int?")]
 	[Arguments("DateOnly?")]
 	public async Task WhenInterpolated_ShouldReportTypesThatDependOnTheCulture(string type, string? name = null)
-		=> await Verify(
+		=> await VerifyWithIntegers(
 			$$$"""
 			   {{{type}}} value = default({{{type}}});
 			   _ = $"a{{|#0:value|}}";
@@ -83,7 +85,7 @@ public sealed class CultureDependentTextAnalyzerTests
 	[Arguments("TimeSpan", "G", true)]
 	[Arguments("TimeSpan", "c", false)]
 	public async Task WhenInterpolatedWithFormat_ShouldConsiderTheFormat(string type, string format, bool isReported)
-		=> await Verify(
+		=> await VerifyWithIntegers(
 			$$$"""
 			   {{{type}}} value = default;
 			   _ = $"{{|#0:value|},5{{{(format.Length == 0 ? "" : ":" + format)}}}}";
@@ -91,8 +93,24 @@ public sealed class CultureDependentTextAnalyzerTests
 			isReported ? [Result(0, type.Split('.')[^1]),] : []);
 
 	[Test]
-	public async Task WhenNumberOfItems_ShouldNotBeReported()
+	[Arguments("")]
+	[Arguments("dotnet_diagnostic.GRD5001.report_integers = false")]
+	[Arguments("dotnet_diagnostic.GRD5001.report_integers = yes")]
+	public async Task WhenIntegersAreNotTurnedOn_ShouldOnlyReportFormatsThatDependOnTheCulture(string editorConfig)
 		=> await Verify(
+			"""
+			sbyte s = -1; short h = -1; int i = -1; int? o = -1; long l = -1; nint n = -1;
+			Int128 v = -1; System.Numerics.BigInteger b = -1;
+			_ = $"{s}{h}{i}{o}{l}{n}{v}{b}{i:D3}{{|#0:i|}:N0}{{|#1:b|}:N0}{{|#2:number|}}" + i;
+			""",
+			editorConfig,
+			Result(0, "int"),
+			Result(1, "BigInteger"),
+			Result(2, "double"));
+
+	[Test]
+	public async Task WhenNumberOfItems_ShouldNotBeReported()
+		=> await VerifyWithIntegers(
 			"""
 			System.Collections.Generic.List<int> list = [];
 			_ = $"{"a".Length}{list.Count}{new int[1].LongLength}{list.Count(x => x > 1)}" + list.Count;
@@ -145,7 +163,13 @@ public sealed class CultureDependentTextAnalyzerTests
 			}
 			""");
 
+	private static async Task VerifyWithIntegers(string statements, params DiagnosticResult[] expected)
+		=> await Verify(statements, ReportIntegers, expected);
+
 	private static async Task Verify(string statements, params DiagnosticResult[] expected)
+		=> await Verify(statements, null, expected);
+
+	private static async Task Verify(string statements, string? editorConfig, params DiagnosticResult[] expected)
 		=> await AnalyzerVerifier<CultureDependentTextAnalyzer>.VerifyAsync(
 			$$"""
 			  using System;
@@ -159,7 +183,7 @@ public sealed class CultureDependentTextAnalyzerTests
 			  		{{statements}}
 			  	}
 			  }
-			  """, expected: expected);
+			  """, editorConfig, expected);
 
 	private static DiagnosticResult Result(int location, string type)
 		=> new DiagnosticResult(DiagnosticDescriptors.CultureDependentText)
