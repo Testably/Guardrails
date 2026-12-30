@@ -5,6 +5,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
+using Testably.Guardrails.Helpers;
 
 namespace Testably.Guardrails.Reliability;
 
@@ -14,6 +15,8 @@ namespace Testably.Guardrails.Reliability;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class CultureDependentTextAnalyzer : DiagnosticAnalyzer
 {
+	private const string ReportIntegersKey = "dotnet_diagnostic.GRD5001.report_integers";
+
 	/// <inheritdoc />
 	public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } =
 		ImmutableArray.Create(DiagnosticDescriptors.CultureDependentText);
@@ -87,7 +90,10 @@ public sealed class CultureDependentTextAnalyzer : DiagnosticAnalyzer
 	{
 		SemanticModel model = context.Operation.SemanticModel!;
 		if (model.GetTypeInfo(value, context.CancellationToken).Type is { } type &&
-		    CultureDependency.Exists(type, IsNeverNegative(model, value, context.CancellationToken), format))
+		    CultureDependency.Exists(type,
+			    !context.Options.IsEnabled(value.SyntaxTree, ReportIntegersKey) ||
+			    IsNeverNegative(model, value, context.CancellationToken),
+			    format))
 		{
 			context.ReportDiagnostic(Diagnostic.Create(DiagnosticDescriptors.CultureDependentText,
 				value.GetLocation(),
