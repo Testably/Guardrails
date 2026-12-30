@@ -48,6 +48,7 @@ The rules are warnings by default, except for those that are marked as off. Chan
 | [GRD4010](#grd4010) | `!` operators without a reason (off by default) | | | |
 | [GRD4011](#grd4011) | Async methods without the suffix `Async` (off by default) | | | |
 | [GRD4012](#grd4012) | Lines that are too long | `max_line_length` | 120 | |
+| [GRD4013](#grd4013) | Types with members in the wrong order | `member_order` | see below | ✔ |
 | [GRD5001](#grd5001) | Text that depends on the current culture | `report_integers` | `false` | ✔ |
 | [GRD5002](#grd5002) | Methods and lambdas that are `async void` | | | ✔ |
 | [GRD5003](#grd5003) | Code that blocks until a task is completed | | | ✔ |
@@ -286,6 +287,24 @@ The rule does not report a line that cannot be wrapped: a directive like `#pragm
 [*.cs]
 dotnet_diagnostic.GRD4012.max_line_length = 120
 ```
+
+### GRD4013
+
+The members of a type are not in the configured order, which is by default:
+
+```ini
+[*.cs]
+dotnet_diagnostic.GRD4013.member_order = public_enum, constant, static_field, readonly_field, field, constructor, event, property, method, dispose, finalizer, type
+```
+
+- `readonly_field` and `field` are the ones that are not static.
+- `event` includes delegates, `property` includes indexers and `method` includes operators.
+- `dispose` stands for the methods `Dispose`, `DisposeAsync` and `DisposeAsyncCore`.
+- `type` stands for nested types, and also for enums that are not public.
+
+When you leave out a kind, its members stay behind the member above them. A field directly above the property that uses it belongs to the property. The rule reports a type only once, and ignores types with a `[StructLayout]`, because the order of their fields matters.
+
+The code fix sorts the whole type and keeps the order within each kind. It is not available when the type contains a directive like `#if` or `#region`, or when a static field would move above the initializer of a static property.
 
 ### GRD5001
 

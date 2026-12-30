@@ -203,6 +203,16 @@ internal static class DiagnosticDescriptors
 		"A long line hides its end behind the edge of the editor and of the diff in a review.",
 		HelpLink + "grd4012");
 
+	public static readonly DiagnosticDescriptor MemberOutOfOrder = new(
+		"GRD4013",
+		"Member is not in the configured order",
+		"Move '{0}' above '{1}'",
+		MaintainabilityCategory,
+		DiagnosticSeverity.Warning,
+		isEnabledByDefault: true,
+		"The same order in each type makes it easier to find a member.",
+		HelpLink + "grd4013");
+
 	public static readonly DiagnosticDescriptor CultureDependentText = new(
 		"GRD5001",
 		"Text depends on the current culture",
