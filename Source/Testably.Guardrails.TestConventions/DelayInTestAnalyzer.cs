@@ -33,7 +33,7 @@ public sealed class DelayInTestAnalyzer : DiagnosticAnalyzer
 		if (IsDelay(invocation.TargetMethod) &&
 		    !invocation.Arguments.Any(argument => IsVirtualClock(argument) || IsInfinite(argument.Value)) &&
 		    context.ContainingSymbol is IMethodSymbol method && method.IsTest() &&
-		    !IsTimeLimit(invocation))
+		    !IsTimeLimit(invocation) && !IsPolling(invocation.Syntax))
 		{
 			context.ReportDiagnostic(Diagnostic.Create(DiagnosticDescriptors.DelayInTest,
 				invocation.Syntax.GetLocation(),
@@ -62,6 +62,15 @@ public sealed class DelayInTestAnalyzer : DiagnosticAnalyzer
 		   GetMethod(delay.SemanticModel!, whenAny) is { Name: "WhenAny", ContainingType.Name: "Task", } &&
 		   arguments.Arguments.Any(argument => GetMethod(delay.SemanticModel!, argument.Expression) is not { } method ||
 		                                       !IsDelay(method));
+
+	/// <remarks>
+	///     A <see langword="while" /> loop ends as soon as its condition allows it, so the delay is only the time between
+	///     two checks.
+	/// </remarks>
+	private static bool IsPolling(SyntaxNode delay)
+		=> delay.Ancestors()
+			.TakeWhile(ancestor => ancestor is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax))
+			.Any(ancestor => ancestor is WhileStatementSyntax or DoStatementSyntax);
 
 	private static IMethodSymbol? GetMethod(SemanticModel model, ExpressionSyntax expression)
 		=> model.GetSymbolInfo(expression).Symbol as IMethodSymbol;
