@@ -25,7 +25,7 @@ The command marks the package as a development dependency. When you add the refe
 
 ## Rules
 
-All rules are warnings by default. Change the severity and the limits in the `.editorconfig`.
+The rules are warnings by default, except for those that are marked as off. Change the severity and the limits in the `.editorconfig`.
 
 | Rule | Reports | Option | Default | Code fix |
 |------|---------|--------|---------|----------|
@@ -41,6 +41,7 @@ All rules are warnings by default. Change the severity and the limits in the `.e
 | [GRD4004](#grd4004) | Overloads that are not next to each other | | | ✔ |
 | [GRD4005](#grd4005) | Keywords in XML comments without `langword` | | | ✔ |
 | [GRD4006](#grd4006) | Types that are not in a file with their name | | | |
+| [GRD4007](#grd4007) | `foreach` loops without `var` (off by default) | | | ✔ |
 | [GRD5001](#grd5001) | Text that depends on the current culture | `report_integers` | `false` | ✔ |
 | [GRD5002](#grd5002) | Methods and lambdas that are `async void` | | | ✔ |
 | [GRD5003](#grd5003) | Code that blocks until a task is completed | | | ✔ |
@@ -166,6 +167,25 @@ The rule applies to the reserved keywords of C#, `async` and `await`. It does no
 A type is in a file with another name, either because the file has a different name or because it contains several types. Move the type into its own file, or nest it in the type it belongs to.
 
 The name of the file only counts up to the first dot, so `Order.Validation.cs` can contain a part of `Order`, and `MainWindow.xaml.cs` the class `MainWindow`. Write a generic type as `Result.cs` or `Result{T}.cs`. The rule does not report nested types, delegates and types with the `file` modifier.
+
+### GRD4007
+
+A `foreach` loop declares its variable with an explicit type. The compiler then casts each element without a warning, also when this loses data or throws an exception:
+
+```csharp
+int[] values = [1000, 0];
+foreach (byte value in values) // 232, 0
+foreach (var value in values)  // 1000, 0
+```
+
+The rule does not report a loop over a collection without an element type, like `ArrayList`, because `var` would be an `object` there. It also ignores tuples that get other names for their elements. The code fix is not available when the loop really casts the elements, because `var` then changes the code: check whether the cast is intended, and write it into the collection, for example with `Cast<T>()`.
+
+The rule is off by default. Turn it on in the `.editorconfig`:
+
+```ini
+[*.cs]
+dotnet_diagnostic.GRD4007.severity = warning
+```
 
 ### GRD5001
 
