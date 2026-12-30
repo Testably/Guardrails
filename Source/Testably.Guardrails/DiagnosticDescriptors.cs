@@ -143,6 +143,16 @@ internal static class DiagnosticDescriptors
 		"The compiler casts each element to an explicit type, which can lose data or throw an exception.",
 		HelpLink + "grd4007");
 
+	public static readonly DiagnosticDescriptor SeveralDeclarations = new(
+		"GRD4008",
+		"Several declarations in one statement",
+		"Declare '{0}' in its own statement",
+		MaintainabilityCategory,
+		DiagnosticSeverity.Warning,
+		isEnabledByDefault: false,
+		"It is easy to miss a variable that is declared behind another one.",
+		HelpLink + "grd4008");
+
 	public static readonly DiagnosticDescriptor CultureDependentText = new(
 		"GRD5001",
 		"Text depends on the current culture",

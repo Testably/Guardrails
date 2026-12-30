@@ -42,6 +42,7 @@ The rules are warnings by default, except for those that are marked as off. Chan
 | [GRD4005](#grd4005) | Keywords in XML comments without `langword` | | | ✔ |
 | [GRD4006](#grd4006) | Types that are not in a file with their name | | | |
 | [GRD4007](#grd4007) | `foreach` loops without `var` (off by default) | | | ✔ |
+| [GRD4008](#grd4008) | Statements with several declarations (off by default) | | | ✔ |
 | [GRD5001](#grd5001) | Text that depends on the current culture | `report_integers` | `false` | ✔ |
 | [GRD5002](#grd5002) | Methods and lambdas that are `async void` | | | ✔ |
 | [GRD5003](#grd5003) | Code that blocks until a task is completed | | | ✔ |
@@ -185,6 +186,19 @@ The rule is off by default. Turn it on in the `.editorconfig`:
 ```ini
 [*.cs]
 dotnet_diagnostic.GRD4007.severity = warning
+```
+
+### GRD4008
+
+A statement declares several variables, fields or events, like `int width = 800, height = 400;`. Write one declaration per statement. The rule does not report the variables at the start of a `for`, `fixed` or `using` block.
+
+The code fix is not available when the declaration contains a comment or an attribute.
+
+The rule is off by default. Turn it on in the `.editorconfig`:
+
+```ini
+[*.cs]
+dotnet_diagnostic.GRD4008.severity = warning
 ```
 
 ### GRD5001
