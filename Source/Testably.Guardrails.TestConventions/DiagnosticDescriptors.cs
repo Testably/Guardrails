@@ -62,6 +62,16 @@ internal static class DiagnosticDescriptors
 		"Tests without other members between them are easier to read and to find.",
 		HelpLink + "grt1005");
 
+	public static readonly DiagnosticDescriptor SeveralTestClasses = new(
+		"GRT1006",
+		"File contains several test classes",
+		"Move the test class '{0}' into its own file",
+		StructureCategory,
+		DiagnosticSeverity.Warning,
+		isEnabledByDefault: false,
+		"A test class is easy to find when it has a file of its own.",
+		HelpLink + "grt1006");
+
 	public static readonly DiagnosticDescriptor CommentInTest = new(
 		"GRT2001",
 		"Comment in a test",
