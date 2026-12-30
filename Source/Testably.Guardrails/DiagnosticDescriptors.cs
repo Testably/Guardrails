@@ -163,6 +163,16 @@ internal static class DiagnosticDescriptors
 		"Editors show an XML comment where the member is used, and it moves together with the member.",
 		HelpLink + "grd4009");
 
+	public static readonly DiagnosticDescriptor NullForgivingWithoutReason = new(
+		"GRD4010",
+		"Null-forgiving operator without a reason",
+		"Explain in a comment why this is never 'null'",
+		MaintainabilityCategory,
+		DiagnosticSeverity.Warning,
+		isEnabledByDefault: false,
+		"The '!' turns off a warning, so nobody knows later whether it is still correct.",
+		HelpLink + "grd4010");
+
 	public static readonly DiagnosticDescriptor CultureDependentText = new(
 		"GRD5001",
 		"Text depends on the current culture",
