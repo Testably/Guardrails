@@ -10,7 +10,7 @@ public sealed class BlankLineBeforeAssertionAnalyzerTests
 	private const string Assertions =
 		"""
 
-		static class Expect { public static Task That(object x) => null; public static Task ThatAll(object x) => null; public static Task ThatAny(object x) => null; public static void Other(object x) { } }
+		static class Expect { public static Task<object> That(object x) => null; public static Task ThatAll(object x) => null; public static Task ThatAny(object x) => null; public static void Other(object x) { } }
 		static class Assert { public static void Equal(object x) { } }
 		static class CollectionAssert { public static int Check(object x) => 1; }
 		static class Extensions { public static object Should(this object x) => x; }
@@ -23,6 +23,8 @@ public sealed class BlankLineBeforeAssertionAnalyzerTests
 	[Arguments("await Expect.ThatAny(x);")]
 	[Arguments("Assert.Equal(x);")]
 	[Arguments("int y = CollectionAssert.Check(x);")]
+	[Arguments("object y = await Expect.That(x);")]
+	[Arguments("x = await Expect.That(x);")]
 	[Arguments("x.Should().ToString();")]
 	public async Task WhenMissing_ShouldAddIt(string assertion)
 		=> await CodeFixVerifier<BlankLineBeforeAssertionAnalyzer, BlankLineBeforeAssertionCodeFixProvider>
@@ -55,6 +57,9 @@ public sealed class BlankLineBeforeAssertionAnalyzerTests
 	[Arguments("int x = 1;\n\t\tif (x > 0)\n\t\t{\n\t\t\tAssert.Equal(x);\n\t\t}")]
 	[Arguments("int x = 1;\n#if !DEBUG\n\t\tAssert.Equal(x);\n#endif\n")]
 	[Arguments("int x = 1;\n\t\tExpect.Other(x);")]
+	[Arguments("int x = 1;\n\t\tTask y = Expect.That(x);\n\n\t\tawait y;")]
+	[Arguments("int x = 1;\n\t\tTask y;\n\t\ty = Expect.That(x);\n\n\t\tawait y;")]
+	[Arguments("int x = 1;\n\t\t_ = Expect.That(x);\n\n\t\tawait Expect.That(x);")]
 	[Arguments("int x = 1;\n\t\tnew Helper().That(x);\n\t\tnew Helper().Should();")]
 	public async Task WhenNotMissing_ShouldNotBeReported(string body)
 		=> await AnalyzerVerifier<BlankLineBeforeAssertionAnalyzer>.VerifyAsync(
