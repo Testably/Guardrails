@@ -17,6 +17,7 @@ namespace Testably.Guardrails.Maintainability;
 public sealed class MagicValueAnalyzer : DiagnosticAnalyzer
 {
 	private const string AllowedNumbersKey = "dotnet_diagnostic.GRD4014.allowed_numbers";
+	private const string ReportStringsKey = "dotnet_diagnostic.GRD4014.report_strings";
 	private const double RoundingError = 1e-9;
 	private static readonly double[] DefaultAllowedNumbers = [-1, 0, 1, 2,];
 
@@ -59,7 +60,8 @@ public sealed class MagicValueAnalyzer : DiagnosticAnalyzer
 	{
 		if (literal.Token.Value is string text)
 		{
-			return text.Length == 0;
+			return text.Length == 0 ||
+			       !context.Options.IsEnabled(literal.SyntaxTree, ReportStringsKey, defaultValue: true);
 		}
 
 		double number = Convert.ToDouble(literal.Token.Value, CultureInfo.InvariantCulture);

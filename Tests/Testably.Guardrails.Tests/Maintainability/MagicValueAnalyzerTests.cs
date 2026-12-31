@@ -65,6 +65,24 @@ public sealed class MagicValueAnalyzerTests
 		await test.RunAsync();
 	}
 
+	[Test]
+	[Arguments("true")]
+	[Arguments("other")]
+	public async Task WhenStringsAreNotTurnedOff_ShouldBeReported(string reportStrings)
+		=> await Verify("bool a = text == {|#0:\"abc\"|};",
+			$"dotnet_diagnostic.GRD4014.report_strings = {reportStrings}",
+			new DiagnosticResult(DiagnosticDescriptors.MagicValue)
+				.WithLocation(0)
+				.WithArguments("\"abc\""));
+
+	[Test]
+	public async Task WhenStringsAreTurnedOff_ShouldOnlyReportNumbers()
+		=> await Verify("bool a = text == \"abc\" || text is \"def\" || value > {|#0:3|};",
+			"dotnet_diagnostic.GRD4014.report_strings = false",
+			new DiagnosticResult(DiagnosticDescriptors.MagicValue)
+				.WithLocation(0)
+				.WithArguments("3"));
+
 	private static async Task Verify(string statement, string? editorConfig = null, params DiagnosticResult[] expected)
 		=> await AnalyzerVerifier<MagicValueAnalyzer>.VerifyAsync(
 			$$"""

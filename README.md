@@ -50,7 +50,7 @@ The rules are warnings by default, except for those that are marked as off. Chan
 | [GRD4011](#grd4011) | Async methods without the suffix `Async` (off by default) | | | |
 | [GRD4012](#grd4012) | Lines that are too long | `max_line_length` | 120 | |
 | [GRD4013](#grd4013) | Types with members in the wrong order | `member_order` | see below | ✔ |
-| [GRD4014](#grd4014) | Numbers and strings in logic without a name | `allowed_numbers` | -1, 0, 1, 2 | |
+| [GRD4014](#grd4014) | Numbers and strings in logic without a name | `allowed_numbers`, `report_strings` | -1, 0, 1, 2, `true` | |
 | [GRD5001](#grd5001) | Text that depends on the current culture | `report_integers` | `false` | ✔ |
 | [GRD5002](#grd5002) | Methods and lambdas that are `async void` | | | ✔ |
 | [GRD5003](#grd5003) | Code that blocks until a task is completed | | | ✔ |
@@ -340,7 +340,10 @@ The rule does not report:
 ```ini
 [*.cs]
 dotnet_diagnostic.GRD4014.allowed_numbers = -1, 0, 1, 2
+dotnet_diagnostic.GRD4014.report_strings = true
 ```
+
+Set `report_strings` to `false` in a project that compares many names, like an analyzer or a source generator. The rule then only reports numbers.
 
 ### GRD5001
 
