@@ -20,7 +20,7 @@ module.exports = async function createReleaseNotes({ github, context, tag }) {
 	const { data } = await github.rest.repos.generateReleaseNotes({ ...context.repo, tag_name: tag });
 
 	// Only the first section lists pull requests by their title, the next one lists the new contributors.
-	const [, changes, rest] = /^## What's Changed\n(.*?)(?=^## |^\*\*Full Changelog|(?![\s\S]))([\s\S]*)$/ms.exec(data.body) ?? [];
+	const [, changes, rest] = /^## What's Changed\n(.*?)(?=^## |^\*\*Full Changelog|(?!.))(.*)$/ms.exec(data.body) ?? [];
 	if (changes === undefined) {
 		return data.body;
 	}
