@@ -29,7 +29,8 @@ public sealed class ExceptionWithoutDetailsAnalyzer : DiagnosticAnalyzer
 	private static void AnalyzeInvocation(OperationAnalysisContext context)
 	{
 		IInvocationOperation invocation = (IInvocationOperation)context.Operation;
-		if (invocation.TargetMethod is { Name: "Throws" or "ThrowsExactly", ContainingType.Name: "ThatDelegate", } method &&
+		if (invocation.TargetMethod is
+			    { Name: "Throws" or "ThrowsExactly", ContainingType.Name: "ThatDelegate", } method &&
 		    method.ContainingNamespace.ToDisplayString() is "aweXpect.Delegates" &&
 		    invocation.Syntax is InvocationExpressionSyntax
 		    {

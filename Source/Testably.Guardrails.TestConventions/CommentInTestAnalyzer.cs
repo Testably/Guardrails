@@ -58,8 +58,8 @@ public sealed class CommentInTestAnalyzer : DiagnosticAnalyzer
 	}
 
 	/// <summary>
-	///     Whether the comment explains a suppressed warning or an empty <see langword="catch" />, for which there is no
-	///     better place.
+	///     Whether the comment explains a suppressed warning or an empty <see langword="catch" />, for which there is
+	///     no better place.
 	/// </summary>
 	private static bool IsReason(SyntaxToken token)
 		=> token.LeadingTrivia.Any(trivia => trivia.IsKind(SyntaxKind.PragmaWarningDirectiveTrivia)) ||

@@ -47,5 +47,6 @@ public sealed class SeveralTestClassesAnalyzer : DiagnosticAnalyzer
 	private static bool ContainsTest(SyntaxNodeAnalysisContext context, ClassDeclarationSyntax type)
 		=> type.Members
 			.OfType<MethodDeclarationSyntax>()
-			.Any(method => context.SemanticModel.GetDeclaredSymbol(method, context.CancellationToken)?.IsTest() == true);
+			.Any(method => context.SemanticModel.GetDeclaredSymbol(method, context.CancellationToken)
+				?.IsTest() == true);
 }

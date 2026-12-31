@@ -9,7 +9,8 @@ using Testably.Guardrails.Helpers;
 namespace Testably.Guardrails.Maintainability;
 
 /// <summary>
-///     Reports <see langword="true" />, <see langword="false" /> and <see langword="null" /> as arguments without a name.
+///     Reports <see langword="true" />, <see langword="false" /> and <see langword="null" /> as arguments without a
+///     name.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class UnnamedLiteralAnalyzer : DiagnosticAnalyzer

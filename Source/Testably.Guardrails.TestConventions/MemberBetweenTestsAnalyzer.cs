@@ -37,7 +37,8 @@ public sealed class MemberBetweenTestsAnalyzer : DiagnosticAnalyzer
 		SyntaxList<MemberDeclarationSyntax> members = ((ClassDeclarationSyntax)context.Node).Members;
 		List<int> tests = Enumerable.Range(0, members.Count)
 			.Where(index => members[index] is MethodDeclarationSyntax method &&
-			                context.SemanticModel.GetDeclaredSymbol(method, context.CancellationToken)?.IsTest() == true)
+			                context.SemanticModel.GetDeclaredSymbol(method, context.CancellationToken)
+			                    ?.IsTest() == true)
 			.ToList();
 		if (tests.Count == 0 || tests[tests.Count - 1] - tests[0] == tests.Count - 1)
 		{

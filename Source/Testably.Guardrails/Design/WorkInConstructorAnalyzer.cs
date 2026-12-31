@@ -64,7 +64,8 @@ public sealed class WorkInConstructorAnalyzer : DiagnosticAnalyzer
 	{
 		IInvocationOperation call = (IInvocationOperation)context.Operation;
 		IMethodSymbol method = call.TargetMethod;
-		if (RunsInConstructor(context) && (IsWork(method) || (method.Name is "CreateTimer" && HasStartTime(call.Arguments))))
+		if (RunsInConstructor(context) &&
+		    (IsWork(method) || (method.Name is "CreateTimer" && HasStartTime(call.Arguments))))
 		{
 			Report(context, $"{method.ContainingType.Name}.{method.Name}");
 		}

@@ -41,7 +41,9 @@ public sealed class TestOrderAnalyzer : DiagnosticAnalyzer
 		foreach (List<int> group in GetGroups(context, members))
 		{
 			// The sorting is stable, so overloads keep their order.
-			int[] sorted = group.OrderBy(index => GetSortKey(members[index]), StringComparer.OrdinalIgnoreCase).ToArray();
+			int[] sorted = group
+				.OrderBy(index => GetSortKey(members[index]), StringComparer.OrdinalIgnoreCase)
+				.ToArray();
 			for (int position = 0; position < sorted.Length; position++)
 			{
 				order[group[position]] = sorted[position];
@@ -64,8 +66,8 @@ public sealed class TestOrderAnalyzer : DiagnosticAnalyzer
 	}
 
 	/// <summary>
-	///     The indexes of the tests. A directive like <c>#if</c> or <c>#region</c> starts a new group, because it applies
-	///     to the tests behind it.
+	///     The indexes of the tests. A directive like <c>#if</c> or <c>#region</c> starts a new group, because it
+	///     applies to the tests behind it.
 	/// </summary>
 	private static List<List<int>> GetGroups(SyntaxNodeAnalysisContext context,
 		SyntaxList<MemberDeclarationSyntax> members)

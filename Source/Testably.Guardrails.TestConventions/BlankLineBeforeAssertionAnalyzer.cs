@@ -59,7 +59,8 @@ public sealed class BlankLineBeforeAssertionAnalyzer : DiagnosticAnalyzer
 				LocalFunctionStatementSyntax))
 			.OfType<InvocationExpressionSyntax>()
 			.Any(invocation => model.GetSymbolInfo(invocation, cancellationToken).Symbol is { } method &&
-			                   (IsAssertion(method) || (IsExpectation(method) && !IsOnlyStored(invocation, statement))));
+			                   (IsAssertion(method) ||
+			                    (IsExpectation(method) && !IsOnlyStored(invocation, statement))));
 
 	private static bool IsAssertion(ISymbol method)
 		=> method.ContainingType.Name.EndsWith("Assert", StringComparison.Ordinal) ||

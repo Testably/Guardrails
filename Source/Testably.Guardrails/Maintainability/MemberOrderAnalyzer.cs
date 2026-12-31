@@ -94,7 +94,8 @@ public sealed class MemberOrderAnalyzer : DiagnosticAnalyzer
 		int[] positions = new int[members.Count];
 		for (int index = 0; index < members.Count; index++)
 		{
-			MemberDeclarationSyntax member = index + 1 < members.Count && IsBackingField(members[index], members[index + 1])
+			MemberDeclarationSyntax member = index + 1 < members.Count &&
+			                                 IsBackingField(members[index], members[index + 1])
 				? members[index + 1]
 				: members[index];
 			int position = order.IndexOf(GetKind(member));

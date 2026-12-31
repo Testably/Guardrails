@@ -57,7 +57,8 @@ public sealed class CancellationTokenAnalyzer : DiagnosticAnalyzer
 	}
 
 	/// <summary>
-	///     The parameter for the cancellation token that the call leaves out, either of the called method or of an overload.
+	///     The parameter for the cancellation token that the call leaves out, either of the called method or of an
+	///     overload.
 	/// </summary>
 	private static IParameterSymbol? FindTokenParameter(IInvocationOperation invocation,
 		InvocationExpressionSyntax syntax, ISymbol caller, INamedTypeSymbol tokenType)
@@ -108,7 +109,8 @@ public sealed class CancellationTokenAnalyzer : DiagnosticAnalyzer
 		   !candidate.GetAttributes().Any(attribute => attribute.AttributeClass?.Name is "ObsoleteAttribute");
 
 	/// <summary>
-	///     The <paramref name="candidate" /> with the same receiver and type arguments as the <paramref name="method" />.
+	///     The <paramref name="candidate" /> with the same receiver and type arguments as the
+	///     <paramref name="method" />.
 	/// </summary>
 	private static IMethodSymbol? GetComparableOverload(IMethodSymbol candidate, IMethodSymbol method)
 	{

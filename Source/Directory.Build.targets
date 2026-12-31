@@ -1,7 +1,7 @@
 <Project>
 
 	<PropertyGroup>
-		<GuardrailsVersion>0.2.0</GuardrailsVersion>
+		<GuardrailsVersion>0.3.0</GuardrailsVersion>
 	</PropertyGroup>
 
 	<ItemGroup>

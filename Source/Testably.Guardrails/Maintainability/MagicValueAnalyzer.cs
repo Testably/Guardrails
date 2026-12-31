@@ -102,7 +102,8 @@ public sealed class MagicValueAnalyzer : DiagnosticAnalyzer
 		return constant.Parent switch
 		{
 			CaseSwitchLabelSyntax or ConstantPatternSyntax or RelationalPatternSyntax => true,
-			BinaryExpressionSyntax binary => IsComparison(binary) || (IsCalculation(binary) && !IsText(binary, context)),
+			BinaryExpressionSyntax binary
+				=> IsComparison(binary) || (IsCalculation(binary) && !IsText(binary, context)),
 			AssignmentExpressionSyntax assignment => IsCalculation(assignment) && !IsText(assignment, context),
 			_ => false,
 		};
