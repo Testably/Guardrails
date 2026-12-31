@@ -18,11 +18,13 @@ internal static class AnalyzerOptionsExtensions
 			: defaultValue;
 
 	/// <summary>
-	///     Whether the <c>.editorconfig</c> turns on the option. A value that is not valid counts as not set.
+	///     Whether the option is turned on in the <c>.editorconfig</c>. A value that is not valid counts as not set.
 	/// </summary>
-	public static bool IsEnabled(this AnalyzerOptions options, SyntaxTree tree, string key)
+	public static bool IsEnabled(this AnalyzerOptions options, SyntaxTree tree, string key, bool defaultValue = false)
 		=> options.AnalyzerConfigOptionsProvider.GetOptions(tree).TryGetValue(key, out string? value) &&
-		   bool.TryParse(value, out bool isEnabled) && isEnabled;
+		   bool.TryParse(value, out bool isEnabled)
+			? isEnabled
+			: defaultValue;
 
 	/// <summary>
 	///     Reads the values of a comma-separated list from the <c>.editorconfig</c>.
