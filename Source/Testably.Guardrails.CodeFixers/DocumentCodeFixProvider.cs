@@ -27,7 +27,8 @@ public abstract class DocumentCodeFixProvider : CodeFixProvider
 		=> FixAllProvider.Create(async (context, document, diagnostics) =>
 		{
 			SyntaxNode root = await GetRoot(document, context.CancellationToken).ConfigureAwait(false);
-			return await Fix(document, root, diagnostics.Where(diagnostic => CanFix(root, diagnostic)).ToImmutableArray(),
+			return await Fix(document, root,
+				diagnostics.Where(diagnostic => CanFix(root, diagnostic)).ToImmutableArray(),
 				context.CancellationToken).ConfigureAwait(false);
 		});
 
@@ -38,7 +39,8 @@ public abstract class DocumentCodeFixProvider : CodeFixProvider
 		foreach (Diagnostic diagnostic in context.Diagnostics.Where(diagnostic => CanFix(root, diagnostic)))
 		{
 			context.RegisterCodeFix(CodeAction.Create(Title,
-					cancellationToken => Fix(context.Document, root, ImmutableArray.Create(diagnostic), cancellationToken),
+					cancellationToken => Fix(context.Document, root, ImmutableArray.Create(diagnostic),
+						cancellationToken),
 					Title),
 				diagnostic);
 		}

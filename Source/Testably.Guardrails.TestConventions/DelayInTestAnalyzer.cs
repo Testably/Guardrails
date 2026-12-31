@@ -66,8 +66,8 @@ public sealed class DelayInTestAnalyzer : DiagnosticAnalyzer
 		                                       !IsDelay(method));
 
 	/// <remarks>
-	///     A <see langword="while" /> loop ends as soon as its condition allows it, so the delay is only the time between
-	///     two checks.
+	///     A <see langword="while" /> loop ends as soon as its condition allows it, so the delay is only the time
+	///     between two checks.
 	/// </remarks>
 	private static bool IsPolling(SyntaxNode delay)
 		=> delay.Ancestors()

@@ -237,6 +237,9 @@ dotnet_diagnostic.CA1513.severity = none
 dotnet_diagnostic.CA1860.severity = none
 dotnet_diagnostic.CA1861.severity = none
 
+# The analyzers compare the names of types and members, which no constant explains better.
+dotnet_diagnostic.GRD4014.severity = none
+
 dotnet_diagnostic.MA0002.severity = none
 dotnet_diagnostic.MA0005.severity = none
 dotnet_diagnostic.MA0016.severity = none

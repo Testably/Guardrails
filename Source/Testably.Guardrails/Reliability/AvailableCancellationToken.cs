@@ -15,8 +15,8 @@ internal static class AvailableCancellationToken
 	///     The expression for the cancellation token that the code at the <paramref name="node" /> can use.
 	/// </summary>
 	/// <remarks>
-	///     The own token of the function comes first, then one that a parameter provides, then one of the type. A parameter
-	///     of a primary constructor is a service of the type, so its token does not belong to the function.
+	///     The own token of the function comes first, then one that a parameter provides, then one of the type. A
+	///     parameter of a primary constructor is a service of the type, so its token does not belong to the function.
 	/// </remarks>
 	public static string? Find(SemanticModel model, SyntaxNode node, INamedTypeSymbol tokenType,
 		CancellationToken cancellationToken)

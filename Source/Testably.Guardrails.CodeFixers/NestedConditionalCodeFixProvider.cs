@@ -76,7 +76,9 @@ public sealed class NestedConditionalCodeFixProvider : DocumentCodeFixProvider
 	{
 		string line = text.Lines.GetLineFromPosition(chain[0].SpanStart).ToString();
 		string indentation = line.Substring(0, line.Length - line.TrimStart().Length);
-		string oneLevel = indentation.StartsWith("\t", StringComparison.Ordinal) ? "\t" : new string(' ', indentationSize);
+		string oneLevel = indentation.StartsWith("\t", StringComparison.Ordinal)
+			? "\t"
+			: new string(' ', indentationSize);
 		string lineBreak = text.ToString(TextSpan.FromBounds(text.Lines[0].End, text.Lines[0].EndIncludingLineBreak));
 		string separator = $"{lineBreak}{indentation}{oneLevel}: ";
 		foreach (ConditionalExpressionSyntax conditional in chain)

@@ -7,7 +7,8 @@ namespace Testably.Guardrails.Helpers;
 internal static class AttributeDataExtensions
 {
 	/// <summary>
-	///     Whether the <paramref name="attribute" /> is the generated attribute with the given <paramref name="name" />.
+	///     Whether the <paramref name="attribute" /> is the generated attribute with the given
+	///     <paramref name="name" />.
 	/// </summary>
 	public static bool IsGuardrailsAttribute(this AttributeData attribute, string name)
 		=> attribute.AttributeClass is
@@ -21,7 +22,8 @@ internal static class AttributeDataExtensions
 		   string.Equals(attributeClass.Name, name, StringComparison.Ordinal);
 
 	/// <summary>
-	///     Whether the argument is set. The <paramref name="value" /> is <see langword="null" /> while it is incomplete.
+	///     Whether the argument is set. The <paramref name="value" /> is <see langword="null" /> while it is
+	///     incomplete.
 	/// </summary>
 	public static bool TryGetNamedArgument(this AttributeData attribute, string name, out object? value)
 	{

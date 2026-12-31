@@ -80,7 +80,8 @@ internal static class DiagnosticDescriptors
 		DesignCategory,
 		DiagnosticSeverity.Warning,
 		isEnabledByDefault: true,
-		"A constructor that accesses files or starts something is slow, hard to test, and nobody can await or cancel it.",
+		"A constructor that accesses files or starts something is slow, hard to test, " +
+		"and nobody can await or cancel it.",
 		HelpLink + "grd2002");
 
 	public static readonly DiagnosticDescriptor RestrictedMember = new(
@@ -90,7 +91,8 @@ internal static class DiagnosticDescriptors
 		ArchitectureCategory,
 		DiagnosticSeverity.Warning,
 		isEnabledByDefault: true,
-		"The architecture rules of the project do not allow this member, usually because there is a replacement for it.",
+		"The architecture rules of the project do not allow this member, " +
+		"usually because there is a replacement for it.",
 		HelpLink + "grd3001");
 
 	public static readonly DiagnosticDescriptor SuppressionWithoutReason = new(

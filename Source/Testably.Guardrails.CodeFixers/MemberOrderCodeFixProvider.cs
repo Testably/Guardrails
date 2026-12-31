@@ -34,7 +34,8 @@ public sealed class MemberOrderCodeFixProvider : DocumentCodeFixProvider
 		TypeDeclarationSyntax type = GetType(root, diagnostic);
 		return !type.ContainsDirectives &&
 		       !type.Members
-			       .SkipWhile(member => !IsStatic(member) || member is not PropertyDeclarationSyntax { Initializer: not null, })
+			       .SkipWhile(member => !IsStatic(member) ||
+			                            member is not PropertyDeclarationSyntax { Initializer: not null, })
 			       .Any(member => IsStatic(member) && member is FieldDeclarationSyntax);
 	}
 

@@ -19,7 +19,8 @@ internal static class MemberOrder
 			diagnostic => GetType(root, diagnostic),
 			diagnostic => diagnostic.Properties["Order"]!.Split(',')
 				.Select(index => int.Parse(index, CultureInfo.InvariantCulture)).ToArray());
-		return root.ReplaceNodes(orders.Keys, (type, current) => current.WithMembers(Sort(current.Members, orders[type])));
+		return root.ReplaceNodes(orders.Keys,
+			(type, current) => current.WithMembers(Sort(current.Members, orders[type])));
 	}
 
 	/// <summary>

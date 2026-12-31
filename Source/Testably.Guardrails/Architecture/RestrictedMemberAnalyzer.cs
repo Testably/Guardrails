@@ -36,7 +36,8 @@ public sealed class RestrictedMemberAnalyzer : DiagnosticAnalyzer
 			Dictionary<SyntaxTree, HashSet<string>> restrictedMembers = new();
 			foreach (SyntaxTree tree in start.Compilation.SyntaxTrees)
 			{
-				HashSet<string> members = new(start.Options.GetList(tree, RestrictedMembersKey), StringComparer.Ordinal);
+				HashSet<string> members = new(start.Options.GetList(tree, RestrictedMembersKey),
+					StringComparer.Ordinal);
 				if (members.Count > 0)
 				{
 					restrictedMembers.Add(tree, members);
